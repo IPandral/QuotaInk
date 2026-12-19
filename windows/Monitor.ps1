@@ -3,7 +3,7 @@ Add-Type -AssemblyName System.Windows.Forms
 Add-Type -AssemblyName System.Drawing
 $mutex = [Threading.Mutex]::new($false,'Local\PicoInkDashboard')
 try { $ownsMutex = $mutex.WaitOne(0) } catch [Threading.AbandonedMutexException] { $ownsMutex = $true }
-if (!$ownsMutex) { $mutex.Dispose(); exit }
+if (!$ownsMutex) { $mutex.Dispose(); if ($env:PICO_GUARD) { exit 43 }; exit }
 
 $folder = "$env:LOCALAPPDATA\EinkDisplay"
 $selectionFile = Join-Path $folder 'provider.txt'
@@ -95,3 +95,5 @@ try {
     $mutex.ReleaseMutex()
     $mutex.Dispose()
 }
+
+if ($env:PICO_GUARD -and $state.Exit) { exit 42 }
