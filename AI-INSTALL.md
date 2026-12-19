@@ -24,10 +24,11 @@ $shortcut = Join-Path ([Environment]::GetFolderPath('Startup')) 'Pico Usage.lnk'
 if ((Get-Item "$display\pair.bin" -ErrorAction Stop).Length -ne 32) { throw 'Check the pairing key' }
 if ((Get-Item "$display\glyphs.txt" -ErrorAction Stop).Length -eq 0) { throw 'Missing font data' }
 Test-Path "$display\Monitor.ps1"
+Test-Path "$display\PicoGuard.exe"
 Test-Path $shortcut
 ~~~
 
-Both checks should return True. The installer creates a random key on first use and keeps it on upgrades. Never generate a second key for the Pico. If a check fails, resolve it before continuing.
+All three Test-Path checks should return True. The installer builds PicoGuard.exe with the Windows .NET Framework compiler. Launch the shortcut so the watchdog can recover from an unexpected exit. Use tray Exit to stop both processes before upgrading. The installer creates a random key on first use and keeps it on upgrades. Never generate a second key for the Pico. If a check fails, resolve it before continuing.
 
 ## 3. Let the owner enter private settings
 

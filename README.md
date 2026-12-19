@@ -50,6 +50,12 @@ py -m mpremote connect COM3 reset
 
 The installer keeps an existing key or creates a random 32-byte key. Use that same key on the Pico. Running the installer again updates the Windows scripts. Exit the tray app before upgrading.
 
+### Automatic recovery on Windows
+
+The installer builds [PicoGuard](windows/PicoGuard.cs) locally with the Windows .NET Framework compiler. The **Pico Usage** shortcut starts it at sign-in. To upgrade, choose **Exit** in the tray, run Install.ps1 again and launch **Pico Usage** from the Startup folder. No Pico firmware update is needed for this change.
+
+The watchdog restarts the tray app after an unexpected exit or three minutes without a status update. The first retry takes five seconds. After six consecutive short runs that fail, it stops retrying. Check %LOCALAPPDATA%\EinkDisplay\startup.log and relaunch **Pico Usage**. Choosing **Exit** deliberately stops both processes until you launch the shortcut again or sign in.
+
 ## Usage sources
 
 Choose a dashboard to open its setup guide. The renders use sample readings. Right-click the tray icon to switch views or select **Refresh now**.
