@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" fill="none">
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#ffffff" stroke-opacity="0.04" stroke-width="1" />
+    </pattern>
+  </defs>
+  <rect width="1200" height="630" fill="#08090b" />
+  <rect width="1200" height="630" fill="url(#grid)" />
+
+  <!-- Subtle corner highlight -->
+  <circle cx="180" cy="80" r="260" fill="#eceae1" fill-opacity="0.04" />
+  <circle cx="1040" cy="520" r="240" fill="#34d399" fill-opacity="0.045" />
+
+  <!-- Brand Header -->
+  <g transform="translate(76, 74)">
+    <rect x="0" y="4" width="44" height="36" rx="7" fill="#12151b" stroke="#323948" stroke-width="2" />
+    <rect x="6" y="10" width="32" height="24" rx="2.5" fill="#eceae1" />
+    <rect x="9" y="13" width="26" height="3" fill="#141513" />
+    <rect x="9" y="19" width="16" height="4" fill="#141513" />
+    <rect x="9" y="26" width="23" height="4" fill="#141513" />
+    <circle cx="38" cy="10" r="2.5" fill="#34d399" />
+    <text x="60" y="31" fill="#f7f6f1" font-family="ui-sans-serif, system-ui, sans-serif" font-size="30" font-weight="700" letter-spacing="-0.02em">QuotaInk</text>
+  </g>
+
+  <!-- Headline -->
+  <text x="76" y="205" fill="#f7f6f1" font-family="ui-sans-serif, system-ui, sans-serif" font-size="54" font-weight="700" letter-spacing="-0.03em">Wi-Fi E-Ink Monitor for</text>
+  <text x="76" y="270" fill="#eceae1" font-family="ui-sans-serif, system-ui, sans-serif" font-size="54" font-weight="700" letter-spacing="-0.03em">AI Subscription Limits</text>
+
+  <text x="76" y="330" fill="#9ca3af" font-family="ui-monospace, monospace" font-size="20">Raspberry Pi Pico 2 WH · Waveshare 2.9" 296×128 1-bit e-Paper</text>
+  <text x="76" y="362" fill="#9ca3af" font-family="ui-monospace, monospace" font-size="20">HMAC-SHA256 LAN (:48296) · PicoGuard Watchdog · 6 Providers</text>
+
+  <!-- Spec pills -->
+  <g transform="translate(76, 416)">
+    <rect x="0" y="0" width="176" height="40" rx="6" fill="#12151b" stroke="#232833" stroke-width="1.5" />
+    <text x="16" y="26" fill="#eceae1" font-family="ui-monospace, monospace" font-size="16" font-weight="600">4,777 B TCP</text>
+
+    <rect x="192" y="0" width="184" height="40" rx="6" fill="#12151b" stroke="#232833" stroke-width="1.5" />
+    <text x="208" y="26" fill="#34d399" font-family="ui-monospace, monospace" font-size="16" font-weight="600">30s / 90s SYNC</text>
+
+    <rect x="392" y="0" width="160" height="40" rx="6" fill="#12151b" stroke="#232833" stroke-width="1.5" />
+    <text x="408" y="26" fill="#eceae1" font-family="ui-monospace, monospace" font-size="16" font-weight="600">MIT + CC BY</text>
+  </g>
+
+  <!-- E-Ink Bezel Mockup -->
+  <g transform="translate(690, 145)">
+    <rect x="0" y="0" width="440" height="250" rx="22" fill="#12151b" stroke="#323948" stroke-width="2.5" />
+    <rect x="26" y="26" width="388" height="198" rx="6" fill="#eceae1" stroke="#141513" stroke-width="2" />
+    <!-- Top bar -->
+    <text x="42" y="54" fill="#141513" font-family="ui-monospace, monospace" font-size="15" font-weight="700">CODEX / PLUS</text>
+    <text x="266" y="54" fill="#141513" font-family="ui-monospace, monospace" font-size="13" font-weight="600">24/29C · 6:35 PM</text>
+    <line x1="38" y1="64" x2="402" y2="64" stroke="#141513" stroke-width="2" />
+    <!-- 5h bar -->
+    <text x="42" y="92" fill="#141513" font-family="ui-monospace, monospace" font-size="13" font-weight="700">5-HOUR</text>
+    <text x="352" y="92" fill="#141513" font-family="ui-monospace, monospace" font-size="18" font-weight="700">21%</text>
+    <rect x="42" y="102" width="356" height="16" fill="none" stroke="#141513" stroke-width="2" />
+    <rect x="45" y="105" width="74" height="10" fill="#141513" />
+    <!-- Weekly bar -->
+    <text x="42" y="144" fill="#141513" font-family="ui-monospace, monospace" font-size="13" font-weight="700">WEEKLY</text>
+    <text x="352" y="144" fill="#141513" font-family="ui-monospace, monospace" font-size="18" font-weight="700">82%</text>
+    <rect x="42" y="154" width="356" height="16" fill="none" stroke="#141513" stroke-width="2" />
+    <rect x="45" y="157" width="286" height="10" fill="#141513" />
+    <!-- Footer -->
+    <text x="42" y="205" fill="#141513" font-family="ui-monospace, monospace" font-size="12" font-weight="600">Resets in 2h 14m · 12%/hr</text>
+    <rect x="290" y="196" width="8" height="12" fill="#141513" />
+    <rect x="303" y="192" width="8" height="16" fill="#141513" />
+    <rect x="316" y="186" width="8" height="22" fill="#141513" />
+    <rect x="329" y="190" width="8" height="18" fill="#141513" />
+    <rect x="342" y="182" width="8" height="26" fill="#141513" />
+    <rect x="355" y="188" width="8" height="20" fill="#141513" />
+    <rect x="368" y="184" width="8" height="24" fill="#141513" />
+    <rect x="381" y="191" width="8" height="17" fill="#141513" />
+  </g>
+
+  <text x="76" y="566" fill="#6b7280" font-family="ui-monospace, monospace" font-size="18">github.com/IPandral/QuotaInk · QuotaInk.matthewrevill.dev</text>
+</svg>

@@ -1,0 +1,111 @@
+name: Deploy Website (GitHub Pages)
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "website/**"
+      - ".github/workflows/pages.yml"
+  release:
+    types:
+      - published
+      - edited
+      - released
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: "website/package-lock.json"
+
+      - name: Resolve latest GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          REPO="${GITHUB_REPOSITORY}"
+          DOWNLOAD_URL="https://github.com/${REPO}/releases/latest"
+
+          if RELEASE_JSON="$(gh api "repos/${REPO}/releases/latest" 2>/dev/null)"; then
+            VERSION="$(printf '%s' "${RELEASE_JSON}" | jq -r '.tag_name // ""' | tr -d '\r\n')"
+            NAME="$(printf '%s' "${RELEASE_JSON}" | jq -r '.name // ""' | tr -d '\r\n')"
+            DATE="$(printf '%s' "${RELEASE_JSON}" | jq -r '.published_at // ""' | tr -d '\r\n')"
+            URL="$(printf '%s' "${RELEASE_JSON}" | jq -r '.html_url // ""' | tr -d '\r\n')"
+          else
+            VERSION="main"
+            NAME="QuotaInk (main branch)"
+            DATE=""
+            URL="https://github.com/${REPO}/releases"
+          fi
+
+          if [ -z "${VERSION}" ]; then
+            VERSION="main"
+          fi
+          if [ -z "${NAME}" ]; then
+            NAME="QuotaInk ${VERSION}"
+          fi
+          if [ -z "${URL}" ]; then
+            URL="https://github.com/${REPO}/releases"
+          fi
+
+          {
+            printf 'VITE_RELEASE_VERSION=%s\n' "${VERSION}"
+            printf 'VITE_RELEASE_NAME=%s\n' "${NAME}"
+            printf 'VITE_RELEASE_DATE=%s\n' "${DATE}"
+            printf 'VITE_RELEASE_URL=%s\n' "${URL}"
+            printf 'VITE_DOWNLOAD_URL=%s\n' "${DOWNLOAD_URL}"
+          } >> "${GITHUB_ENV}"
+
+      - name: Install dependencies
+        working-directory: website
+        run: npm ci
+
+      - name: Typecheck
+        working-directory: website
+        run: npm run typecheck
+
+      - name: Run unit tests
+        working-directory: website
+        run: npm test
+
+      - name: Build production bundle
+        working-directory: website
+        run: npm run build
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./website/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

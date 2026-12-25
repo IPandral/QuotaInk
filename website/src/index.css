@@ -1,0 +1,85 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    background-color: #08090b;
+    color: #f7f6f1;
+    color-scheme: dark;
+  }
+
+  body {
+    overflow-x: hidden;
+    background-image:
+      radial-gradient(circle at 18% 0%, rgba(236, 234, 225, 0.05), transparent 36%),
+      radial-gradient(circle at 84% 12%, rgba(52, 211, 153, 0.04), transparent 32%),
+      linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+    background-size: 100% 100%, 100% 100%, 40px 40px, 40px 40px;
+    background-position: top center;
+  }
+}
+
+.epaper-surface {
+  background-color: #eceae1;
+  color: #141513;
+  background-image: radial-gradient(rgba(20, 21, 19, 0.045) 1px, transparent 0);
+  background-size: 4px 4px;
+}
+
+.epaper-flash-full {
+  animation: eink-full-refresh 520ms steps(4, end);
+}
+
+.epaper-flash-partial {
+  animation: eink-partial-refresh 180ms linear;
+}
+
+@keyframes eink-full-refresh {
+  0% {
+    filter: invert(0);
+  }
+  25% {
+    filter: invert(1) contrast(1.4);
+  }
+  55% {
+    filter: invert(0) brightness(1.12);
+  }
+  75% {
+    filter: invert(1) contrast(1.25);
+  }
+  100% {
+    filter: invert(0);
+  }
+}
+
+@keyframes eink-partial-refresh {
+  0% {
+    opacity: 0.78;
+  }
+  50% {
+    opacity: 0.96;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+.terminal-scroll::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.terminal-scroll::-webkit-scrollbar-track {
+  background: #0d0f13;
+}
+
+.terminal-scroll::-webkit-scrollbar-thumb {
+  background: #232833;
+  border-radius: 4px;
+}
+
+.terminal-scroll::-webkit-scrollbar-thumb:hover {
+  background: #323948;
+}

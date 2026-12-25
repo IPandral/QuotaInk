@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en" class="dark scroll-smooth">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>QuotaInk — Wi-Fi E-Ink AI Subscription Quota Dashboard</title>
+    <meta
+      name="description"
+      content="Open-source Wi-Fi e-ink desk display for monitoring Codex, Claude Code, Gemini CLI, Google Antigravity, GitHub CLI, and Copilot limits on a Raspberry Pi Pico 2 WH and 2.9-inch Waveshare e-Paper."
+    />
+    <meta property="og:title" content="QuotaInk — Wi-Fi E-Ink AI Subscription Quota Dashboard" />
+    <meta
+      property="og:description"
+      content="296x128 1-bit e-paper desk monitor powered by Raspberry Pi Pico 2 WH, HMAC-SHA256 LAN frames, PicoGuard watchdog, and parametric 3D-printable enclosures."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="./og-image.svg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="bg-obsidian-950 text-epaper-50 antialiased selection:bg-epaper-100 selection:text-obsidian-950">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
