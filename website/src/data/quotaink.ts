@@ -49,7 +49,7 @@ export const PROVIDERS: ProviderSpec[] = [
   {
     id: 'Claude',
     name: 'Claude Code',
-    headerTitle: 'CLAUDE CODE',
+    headerTitle: 'CLAUDE',
     collectorScripts: ['windows/ClaudeStatus.ps1', 'windows/ClaudeAllowance.ps1'],
     docPath: 'docs/providers/claude.md',
     authMechanism:

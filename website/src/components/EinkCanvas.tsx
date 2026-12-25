@@ -1,15 +1,26 @@
 import type { SimulatorState } from '../lib/simulator';
 
-function ProgressBar({ pct }: { pct: number }) {
-  const clamped = Math.max(0, Math.min(100, Math.round(pct)));
-  return (
-    <div className="h-3 w-full border-[1.5px] border-epaper-900 bg-epaper-100 p-[1.5px]">
-      <div
-        className="h-full bg-epaper-900 transition-all duration-200"
-        style={{ width: `${clamped}%` }}
-      />
-    </div>
-  );
+const INK = '#111210';
+const PAPER = '#e9e8e1';
+const FONT_UI = '"Segoe UI", "Space Grotesk", ui-sans-serif, system-ui, sans-serif';
+const FONT_MONO = '"JetBrains Mono", ui-monospace, monospace';
+
+const PROVIDER_TITLES: Record<SimulatorState['provider'], string> = {
+  Codex: 'CODEX / PLUS',
+  Claude: 'CLAUDE',
+  Gemini: 'GEMINI CLI',
+  Antigravity: 'ANTIGRAVITY',
+  GitHub: 'GITHUB API',
+  Copilot: 'COPILOT',
+};
+
+function clampPct(value: number): number {
+  return Math.max(0, Math.min(100, value));
+}
+
+function fitFontSize(text: string, maxSize: number, budget: number): number {
+  if (!text.length) return maxSize;
+  return Math.min(maxSize, Math.floor(budget / text.length));
 }
 
 export function EinkCanvas({ state }: { state: SimulatorState }) {
@@ -29,11 +40,34 @@ export function EinkCanvas({ state }: { state: SimulatorState }) {
   const ex = t.extraMetrics;
   const maxSpark = Math.max(...t.sparkline, 1);
 
+  // Split offline time "2:32 PM" into ["2:32", "PM"]
+  const [offlineTimeMain, offlineMeridiem = 'PM'] = state.weather.timeLabel.split(' ');
+
+  const statusLabel = !state.hmacValid
+    ? 'AUTH ERR'
+    : state.staleData
+      ? 'STALE'
+      : 'CONNECTED';
+
+  const geminiTokensFormatted = ex.geminiTokens.toLocaleString('en-US');
+  const geminiTokenSize = fitFontSize(geminiTokensFormatted, 31, 207);
+  const geminiTokenY = 36 + Math.floor((31 - geminiTokenSize) * 0.65);
+
+  const githubRestStr = String(ex.githubRestLeft);
+  const githubRestSize = fitFontSize(githubRestStr, 31, 198);
+  const githubGraphqlStr = String(ex.githubGraphqlLeft);
+  const githubGraphqlSize = fitFontSize(githubGraphqlStr, 31, 198);
+
+  const copilotLeftStr = String(ex.copilotLeftValue);
+  const copilotLeftSize = fitFontSize(copilotLeftStr, 31, 198);
+  const copilotRightStr = String(ex.copilotRightValue);
+  const copilotRightSize = fitFontSize(copilotRightStr, 31, 198);
+
   return (
     <div className="w-full">
       {/* Physical 3D-Printed Enclosure Frame */}
       <div
-        className={`relative mx-auto max-w-[640px] rounded-2xl border-2 bg-obsidian-850 shadow-bezel transition-all ${bezelPadding}`}
+        className={`relative mx-auto max-w-[660px] rounded-2xl border-2 bg-obsidian-850 shadow-bezel transition-all ${bezelPadding}`}
       >
         {/* Top bezel mechanical metadata */}
         <div className="mb-3 flex items-center justify-between font-mono text-[10px] uppercase tracking-widest text-epaper-300/70">
@@ -56,254 +90,506 @@ export function EinkCanvas({ state }: { state: SimulatorState }) {
           </span>
         </div>
 
-        {/* Recessed 296x128 Active E-Paper Viewport (aspect ratio ~2.3125:1) */}
-        <div className="rounded-md bg-obsidian-950 p-2 shadow-epaper">
+        {/* Recessed e-Paper Glass Border (matches real Waveshare 2.9" white glass surround) */}
+        <div className="rounded-lg border border-obsidian-950 bg-[#d8d8d0] p-2.5 shadow-epaper sm:p-3.5">
           <div
             key={`${state.renderEpoch}-${state.lastRefreshKind}`}
-            className={`epaper-surface relative aspect-[296/128] w-full overflow-hidden rounded-[2px] border border-epaper-900/90 font-mono text-epaper-900 select-none ${flashClass} ${
+            className={`relative aspect-[296/128] w-full overflow-hidden select-none ${flashClass} ${
               state.rotate180 ? 'rotate-180' : ''
             }`}
           >
-            {state.offlineMode ? (
-              /* offline.py Full-Screen Weather Clock */
-              <div className="flex h-full flex-col justify-between p-3 sm:p-4">
-                <div className="flex items-center justify-between border-b-2 border-epaper-900 pb-1 text-[10px] font-bold sm:text-xs">
-                  <span>{state.weather.location}</span>
-                  <span>{state.weather.dateLabel}</span>
-                </div>
+            <svg
+              viewBox="0 0 296 128"
+              xmlns="http://www.w3.org/2000/svg"
+              className="block h-full w-full"
+              shapeRendering="crispEdges"
+              role="img"
+              aria-label={
+                state.offlineMode
+                  ? `Offline weather clock for ${state.weather.location}`
+                  : `${PROVIDER_TITLES[state.provider]} 296x128 e-ink display preview`
+              }
+            >
+              {/* E-paper white active surface */}
+              <rect x="0" y="0" width="296" height="128" fill={PAPER} />
 
-                <div className="grid grid-cols-12 items-center gap-2 py-1">
-                  <div className="col-span-6">
-                    <div className="text-2xl font-bold leading-none tracking-tight sm:text-4xl">
-                      {state.weather.timeLabel}
-                    </div>
-                    <div className="mt-1 text-[10px] font-bold uppercase sm:text-xs">
-                      {state.weather.condition}
-                    </div>
-                  </div>
-                  <div className="col-span-6 border-l-2 border-epaper-900 pl-3 text-right">
-                    <div className="text-xl font-bold leading-none sm:text-3xl">
-                      {state.weather.tempC}°C
-                    </div>
-                    <div className="mt-1 text-[10px] font-semibold sm:text-xs">
-                      HIGH {state.weather.highC}°C · {state.weather.humidityPct}% RH
-                    </div>
-                    <div className="text-[10px] font-semibold sm:text-xs">
-                      WIND {state.weather.windKmh} km/h
-                    </div>
-                  </div>
-                </div>
+              {state.offlineMode ? (
+                /* Exact firmware/offline.py 296x128 monochrome layout */
+                <g fill={INK} fontFamily={FONT_MONO} fontWeight="700">
+                  <text x="66" y="12" textAnchor="middle" fontSize="8.5">
+                    {state.weather.location}
+                  </text>
+                  <text x="242" y="12" textAnchor="middle" fontSize="8.5">
+                    {`${state.weather.dateLabel} APR`}
+                  </text>
+                  <rect x="0" y="18" width="296" height="1" />
 
-                <div className="flex items-center justify-between border-t border-epaper-900 pt-1 text-[9px] font-bold uppercase sm:text-[11px]">
-                  <span>PC OFFLINE (&gt;90s)</span>
-                  <span>Open-Meteo · 15m sync</span>
-                </div>
-              </div>
-            ) : (
-              /* Online PC Dashboard Layouts (296x128) */
-              <div className="flex h-full flex-col justify-between p-2.5 sm:p-3.5">
-                {/* Top Header Row — Pico stamps date, temp/high, local time */}
-                <div className="flex items-center justify-between border-b-2 border-epaper-900 pb-1 text-[10px] font-bold sm:text-xs">
-                  <div className="flex items-center gap-1.5">
-                    <span>
-                      {state.provider === 'Codex'
-                        ? 'CODEX / PLUS'
-                        : state.provider === 'Claude'
-                          ? 'CLAUDE CODE'
-                          : state.provider === 'Gemini'
-                            ? 'GEMINI CLI'
-                            : state.provider === 'Antigravity'
-                              ? 'ANTIGRAVITY'
-                              : state.provider === 'GitHub'
-                                ? 'GITHUB API'
-                                : 'COPILOT'}
-                    </span>
-                    {state.staleData && (
-                      <span className="bg-epaper-900 px-1 py-0.2 text-[9px] text-epaper-100">
-                        STALE
-                      </span>
-                    )}
-                  </div>
-                  <span className="text-[9px] sm:text-[11px]">
-                    {state.weather.dateLabel} · {state.weather.tempC}/{state.weather.highC}C ·{' '}
+                  <text x="121" y="64" textAnchor="middle" fontSize="42" letterSpacing="-1">
+                    {offlineTimeMain}
+                  </text>
+                  <text x="253" y="57" textAnchor="middle" fontSize="16">
+                    {offlineMeridiem}
+                  </text>
+
+                  <rect x="0" y="75" width="296" height="1" />
+                  <text x="148" y="95" textAnchor="middle" fontSize="14">
+                    {`${state.weather.tempC}C ${state.weather.condition}`}
+                  </text>
+                  <text x="148" y="109" textAnchor="middle" fontSize="8.5">
+                    {`Humidity ${state.weather.humidityPct}%   Wind ${state.weather.windKmh} km/h`}
+                  </text>
+                  <text x="148" y="124" textAnchor="middle" fontSize="8">
+                    PC OFFLINE   /   Open-Meteo
+                  </text>
+                </g>
+              ) : (
+                <g fontFamily={FONT_UI} fontWeight="700">
+                  {/* Inverted Solid Black Header Bar: FillRectangle(ink, 0, 0, 296, 19) */}
+                  <rect x="0" y="0" width="296" height="19" fill={INK} />
+                  <text
+                    x="46"
+                    y="13.5"
+                    textAnchor="middle"
+                    fill={PAPER}
+                    fontSize="11.5"
+                  >
+                    {PROVIDER_TITLES[state.provider]}
+                  </text>
+                  <text
+                    x="123"
+                    y="14"
+                    textAnchor="middle"
+                    fill={PAPER}
+                    fontSize="12"
+                  >
+                    {state.weather.dateLabel}
+                  </text>
+                  <text
+                    x="190"
+                    y="14"
+                    textAnchor="middle"
+                    fill={PAPER}
+                    fontSize="12"
+                  >
+                    {`${state.weather.tempC}/${state.weather.highC}C`}
+                  </text>
+                  <text
+                    x="257"
+                    y="14"
+                    textAnchor="middle"
+                    fill={PAPER}
+                    fontSize="12"
+                  >
                     {state.weather.timeLabel}
-                  </span>
-                </div>
+                  </text>
 
-                {/* Provider-Specific Body */}
-                {(state.provider === 'Codex' || state.provider === 'Claude') && (
-                  <div className="my-auto grid grid-cols-12 items-center gap-3 py-1">
-                    <div className="col-span-8 space-y-2">
-                      <div>
-                        <div className="mb-0.5 flex items-baseline justify-between text-[10px] font-bold sm:text-xs">
-                          <span>5-HOUR</span>
-                          <span className="text-sm sm:text-base">{t.primaryPct}%</span>
-                        </div>
-                        <ProgressBar pct={t.primaryPct} />
-                        <div className="mt-0.5 text-[9px] font-semibold sm:text-[10px]">
-                          {t.primaryReset}
-                        </div>
-                      </div>
-                      <div>
-                        <div className="mb-0.5 flex items-baseline justify-between text-[10px] font-bold sm:text-xs">
-                          <span>WEEKLY</span>
-                          <span className="text-sm sm:text-base">{t.secondaryPct}%</span>
-                        </div>
-                        <ProgressBar pct={t.secondaryPct} />
-                        <div className="mt-0.5 text-[9px] font-semibold sm:text-[10px]">
-                          {t.secondaryReset}
-                        </div>
-                      </div>
-                    </div>
+                  {/* CODEX & CLAUDE — Exact Dashboard.ps1 two-column layout */}
+                  {(state.provider === 'Codex' || state.provider === 'Claude') && (
+                    <g fill={INK}>
+                      <rect x="147" y="23" width="2" height="81" />
 
-                    {/* 1-Hour 5-min Sparkline */}
-                    <div className="col-span-4 flex h-full flex-col justify-between border-l border-epaper-900 pl-2.5">
-                      <div className="text-[9px] font-bold uppercase sm:text-[10px]">
-                        1H RATE · {t.burnRatePerHr}%/hr
-                      </div>
-                      <div className="flex h-12 items-end gap-[2px] border-b border-epaper-900 pb-0.5 sm:h-16">
-                        {t.sparkline.map((val, idx) => (
-                          <div
-                            key={idx}
-                            className="flex-1 bg-epaper-900"
-                            style={{
-                              height: `${Math.max(12, Math.round((val / maxSpark) * 100))}%`,
-                            }}
-                          />
-                        ))}
-                      </div>
-                      <div className="text-[8px] font-semibold sm:text-[9px]">
-                        5m bins · local CSV
-                      </div>
-                    </div>
-                  </div>
-                )}
+                      {/* Left column (cx = 74): 5 HOUR */}
+                      <text x="74" y="31" textAnchor="middle" fontSize="11">
+                        5 HOUR
+                      </text>
+                      <text x="74" y="61" textAnchor="middle" fontSize="31">
+                        {`${t.primaryPct}%`}
+                      </text>
+                      <rect
+                        x="14"
+                        y="68"
+                        width="120"
+                        height="8"
+                        fill="none"
+                        stroke={INK}
+                        strokeWidth="1.2"
+                      />
+                      <rect
+                        x="16"
+                        y="70"
+                        width={Math.round((117 * clampPct(t.primaryPct)) / 100)}
+                        height="4.5"
+                      />
+                      <text x="74" y="88" textAnchor="middle" fontSize="11">
+                        {t.primaryReset}
+                      </text>
+                      <text x="74" y="102" textAnchor="middle" fontSize="11">
+                        {t.primaryResetTime}
+                      </text>
 
-                {state.provider === 'Gemini' && (
-                  <div className="my-auto grid grid-cols-2 gap-3 py-1">
-                    <div className="border-2 border-epaper-900 p-2">
-                      <div className="text-[9px] font-bold uppercase sm:text-[10px]">
-                        MODEL CALLS TODAY
-                      </div>
-                      <div className="mt-1 text-2xl font-bold leading-none sm:text-3xl">
+                      {/* Right column (cx = 222): WEEKLY */}
+                      <text x="222" y="31" textAnchor="middle" fontSize="11">
+                        WEEKLY
+                      </text>
+                      <text x="222" y="61" textAnchor="middle" fontSize="31">
+                        {`${t.secondaryPct}%`}
+                      </text>
+                      <rect
+                        x="162"
+                        y="68"
+                        width="120"
+                        height="8"
+                        fill="none"
+                        stroke={INK}
+                        strokeWidth="1.2"
+                      />
+                      <rect
+                        x="164"
+                        y="70"
+                        width={Math.round((117 * clampPct(t.secondaryPct)) / 100)}
+                        height="4.5"
+                      />
+                      <text x="222" y="88" textAnchor="middle" fontSize="11">
+                        {t.secondaryReset}
+                      </text>
+                      <text x="222" y="102" textAnchor="middle" fontSize="11">
+                        {t.secondaryResetTime}
+                      </text>
+
+                      {/* Bottom horizontal rule & footer bar (y = 107) */}
+                      <rect x="0" y="107" width="296" height="1" />
+
+                      {/* 12 five-minute sparkline bars: x = 85 - 7*j, w = 5, bottom = 124 */}
+                      {t.sparkline.slice(0, 12).map((val, idx) => {
+                        const h = Math.max(1, Math.round((12 * val) / maxSpark));
+                        const x = 8 + idx * 7;
+                        return (
+                          <rect key={idx} x={x} y={124 - h} width="5" height={h} />
+                        );
+                      })}
+
+                      <text x="132" y="121.5" textAnchor="middle" fontSize="11.5">
+                        {`${t.burnRatePerHr}%/hr`}
+                      </text>
+                      <circle cx="191.5" cy="117.5" r="3.5" />
+                      <text x="244" y="121.5" textAnchor="middle" fontSize="11.5">
+                        {statusLabel}
+                      </text>
+                    </g>
+                  )}
+
+                  {/* GEMINI CLI — Exact GeminiUsage.ps1 two-column layout */}
+                  {state.provider === 'Gemini' && (
+                    <g fill={INK}>
+                      <rect x="147" y="23" width="2" height="81" />
+
+                      {/* Left column: MODEL CALLS */}
+                      <text x="74" y="33" textAnchor="middle" fontSize="12">
+                        MODEL CALLS
+                      </text>
+                      <text x="74" y="66" textAnchor="middle" fontSize="30">
                         {ex.geminiCalls}
-                      </div>
-                      <div className="mt-1 text-[9px] font-semibold">
-                        AfterModel hook CSV
-                      </div>
-                    </div>
-                    <div className="border-2 border-epaper-900 p-2">
-                      <div className="text-[9px] font-bold uppercase sm:text-[10px]">
-                        TOKENS SINCE MIDNIGHT
-                      </div>
-                      <div className="mt-1 text-xl font-bold leading-none sm:text-2xl">
-                        {ex.geminiTokens.toLocaleString()}
-                      </div>
-                      <div className="mt-1 text-[9px] font-semibold">
-                        Last event {ex.geminiLastEvent}
-                      </div>
-                    </div>
-                  </div>
-                )}
+                      </text>
+                      <rect x="16" y="73" width="116" height="1" />
+                      <text x="74" y="88" textAnchor="middle" fontSize="11">
+                        {ex.geminiReset}
+                      </text>
+                      <text x="74" y="101" textAnchor="middle" fontSize="10.5">
+                        Local midnight
+                      </text>
 
-                {state.provider === 'Antigravity' && (
-                  <div className="my-auto grid grid-cols-2 gap-x-4 gap-y-2 py-1">
-                    <div>
-                      <div className="mb-0.5 flex justify-between text-[10px] font-bold sm:text-xs">
-                        <span>GEMINI 5H</span>
-                        <span>{ex.antigravityGemini5h}%</span>
-                      </div>
-                      <ProgressBar pct={ex.antigravityGemini5h} />
-                    </div>
-                    <div>
-                      <div className="mb-0.5 flex justify-between text-[10px] font-bold sm:text-xs">
-                        <span>CLAUDE+GPT 5H</span>
-                        <span>{ex.antigravityClaude5h}%</span>
-                      </div>
-                      <ProgressBar pct={ex.antigravityClaude5h} />
-                    </div>
-                    <div>
-                      <div className="mb-0.5 flex justify-between text-[10px] font-bold sm:text-xs">
-                        <span>GEMINI WK</span>
-                        <span>{ex.antigravityGeminiWk}%</span>
-                      </div>
-                      <ProgressBar pct={ex.antigravityGeminiWk} />
-                    </div>
-                    <div>
-                      <div className="mb-0.5 flex justify-between text-[10px] font-bold sm:text-xs">
-                        <span>CLAUDE+GPT WK</span>
-                        <span>{ex.antigravityClaudeWk}%</span>
-                      </div>
-                      <ProgressBar pct={ex.antigravityClaudeWk} />
-                    </div>
-                  </div>
-                )}
+                      {/* Right column: TOKENS */}
+                      <text x="222" y="33" textAnchor="middle" fontSize="12">
+                        TOKENS
+                      </text>
+                      <text
+                        x="222"
+                        y={geminiTokenY + geminiTokenSize - 3}
+                        textAnchor="middle"
+                        fontSize={geminiTokenSize}
+                      >
+                        {geminiTokensFormatted}
+                      </text>
+                      <rect x="164" y="73" width="116" height="1" />
+                      <text x="222" y="88" textAnchor="middle" fontSize="11">
+                        {ex.geminiReset}
+                      </text>
+                      <text x="222" y="101" textAnchor="middle" fontSize="10.5">
+                        Local midnight
+                      </text>
 
-                {state.provider === 'GitHub' && (
-                  <div className="my-auto space-y-2.5 py-1">
-                    <div>
-                      <div className="mb-0.5 flex justify-between text-[10px] font-bold sm:text-xs">
-                        <span>REST (CORE)</span>
-                        <span>
-                          {ex.githubRestLeft.toLocaleString()} / {ex.githubRestTotal.toLocaleString()}
-                        </span>
-                      </div>
-                      <ProgressBar pct={(ex.githubRestLeft / ex.githubRestTotal) * 100} />
-                    </div>
-                    <div>
-                      <div className="mb-0.5 flex justify-between text-[10px] font-bold sm:text-xs">
-                        <span>GRAPHQL POINTS</span>
-                        <span>
-                          {ex.githubGraphqlLeft.toLocaleString()} /{' '}
-                          {ex.githubGraphqlTotal.toLocaleString()}
-                        </span>
-                      </div>
-                      <ProgressBar pct={(ex.githubGraphqlLeft / ex.githubGraphqlTotal) * 100} />
-                    </div>
-                  </div>
-                )}
+                      {/* Footer */}
+                      <rect x="0" y="107" width="296" height="1" />
+                      <text x="148" y="121.5" textAnchor="middle" fontSize="11.5">
+                        {`LOCAL TODAY   /   Last event ${ex.geminiLastEvent}`}
+                      </text>
+                    </g>
+                  )}
 
-                {state.provider === 'Copilot' && (
-                  <div className="my-auto space-y-2.5 py-1">
-                    <div>
-                      <div className="mb-0.5 flex justify-between text-[10px] font-bold sm:text-xs">
-                        <span>PREMIUM METERED</span>
-                        <span>
-                          {ex.copilotPremiumLeft} / {ex.copilotPremiumTotal}
-                        </span>
-                      </div>
-                      <ProgressBar pct={(ex.copilotPremiumLeft / ex.copilotPremiumTotal) * 100} />
-                    </div>
-                    <div>
-                      <div className="mb-0.5 flex justify-between text-[10px] font-bold sm:text-xs">
-                        <span>CHAT METERED</span>
-                        <span>
-                          {ex.copilotChatLeft} / {ex.copilotChatTotal}
-                        </span>
-                      </div>
-                      <ProgressBar pct={(ex.copilotChatLeft / ex.copilotChatTotal) * 100} />
-                    </div>
-                  </div>
-                )}
+                  {/* ANTIGRAVITY — Exact AntigravityUsage.ps1 4-gauge + black LEFT ribbon */}
+                  {state.provider === 'Antigravity' && (
+                    <g fill={INK}>
+                      <rect x="147" y="22" width="2" height="103" />
 
-                {/* Bottom hardware status micro-line */}
-                <div className="flex items-center justify-between border-t border-epaper-900/40 pt-0.5 text-[8px] font-bold uppercase sm:text-[10px]">
-                  <span>
-                    {state.hmacValid ? 'HMAC OK · TCP :48296' : 'AUTH ERR · PAIR.BIN'}
-                  </span>
-                  <span>
-                    {state.lastReply} {state.rotate180 ? '· 180°' : ''}
-                  </span>
-                </div>
-              </div>
-            )}
+                      {/* Column Headings */}
+                      <text x="74" y="33" textAnchor="middle" fontSize="13">
+                        GEMINI
+                      </text>
+                      <text x="222" y="33" textAnchor="middle" fontSize="13">
+                        CLAUDE + GPT
+                      </text>
+
+                      {/* Upper Row: 5 HOUR */}
+                      <text x="38" y="55" textAnchor="middle" fontSize="11">
+                        5 HOUR
+                      </text>
+                      <text x="101" y="59" textAnchor="middle" fontSize="22">
+                        {`${ex.antigravityGemini5h}%`}
+                      </text>
+                      <rect
+                        x="13"
+                        y="65"
+                        width="122"
+                        height="6"
+                        fill="none"
+                        stroke={INK}
+                        strokeWidth="1.1"
+                      />
+                      <rect
+                        x="15"
+                        y="66.5"
+                        width={Math.round((119 * clampPct(ex.antigravityGemini5h)) / 100)}
+                        height="3"
+                      />
+
+                      <text x="186" y="55" textAnchor="middle" fontSize="11">
+                        5 HOUR
+                      </text>
+                      <text x="249" y="59" textAnchor="middle" fontSize="22">
+                        {`${ex.antigravityClaude5h}%`}
+                      </text>
+                      <rect
+                        x="161"
+                        y="65"
+                        width="122"
+                        height="6"
+                        fill="none"
+                        stroke={INK}
+                        strokeWidth="1.1"
+                      />
+                      <rect
+                        x="163"
+                        y="66.5"
+                        width={Math.round((119 * clampPct(ex.antigravityClaude5h)) / 100)}
+                        height="3"
+                      />
+
+                      {/* Full-width Black Center Ribbon: LEFT */}
+                      <rect x="0" y="79" width="296" height="12" fill={INK} />
+                      <text x="148" y="88.5" textAnchor="middle" fill={PAPER} fontSize="9.5">
+                        LEFT
+                      </text>
+
+                      {/* Lower Row: WEEKLY */}
+                      <text x="38" y="109" textAnchor="middle" fontSize="11">
+                        WEEKLY
+                      </text>
+                      <text x="101" y="113" textAnchor="middle" fontSize="22">
+                        {`${ex.antigravityGeminiWk}%`}
+                      </text>
+                      <rect
+                        x="13"
+                        y="119"
+                        width="122"
+                        height="6"
+                        fill="none"
+                        stroke={INK}
+                        strokeWidth="1.1"
+                      />
+                      <rect
+                        x="15"
+                        y="120.5"
+                        width={Math.round((119 * clampPct(ex.antigravityGeminiWk)) / 100)}
+                        height="3"
+                      />
+
+                      <text x="186" y="109" textAnchor="middle" fontSize="11">
+                        WEEKLY
+                      </text>
+                      <text x="249" y="113" textAnchor="middle" fontSize="22">
+                        {`${ex.antigravityClaudeWk}%`}
+                      </text>
+                      <rect
+                        x="161"
+                        y="119"
+                        width="122"
+                        height="6"
+                        fill="none"
+                        stroke={INK}
+                        strokeWidth="1.1"
+                      />
+                      <rect
+                        x="163"
+                        y="120.5"
+                        width={Math.round((119 * clampPct(ex.antigravityClaudeWk)) / 100)}
+                        height="3"
+                      />
+                    </g>
+                  )}
+
+                  {/* GITHUB API — Exact GitHubUsage.ps1 two-column layout */}
+                  {state.provider === 'GitHub' && (
+                    <g fill={INK}>
+                      <rect x="147" y="23" width="2" height="81" />
+
+                      {/* Left column: REST */}
+                      <text x="74" y="31" textAnchor="middle" fontSize="11.5">
+                        REST
+                      </text>
+                      <text x="74" y="62" textAnchor="middle" fontSize={githubRestSize}>
+                        {githubRestStr}
+                      </text>
+                      <rect
+                        x="14"
+                        y="68"
+                        width="120"
+                        height="8"
+                        fill="none"
+                        stroke={INK}
+                        strokeWidth="1.2"
+                      />
+                      <rect
+                        x="16"
+                        y="70"
+                        width={Math.round(
+                          117 * Math.min(1, ex.githubRestLeft / ex.githubRestTotal)
+                        )}
+                        height="4.5"
+                      />
+                      <text x="74" y="88" textAnchor="middle" fontSize="11">
+                        {ex.githubRestReset}
+                      </text>
+                      <text x="74" y="102" textAnchor="middle" fontSize="11">
+                        {`of ${ex.githubRestTotal}`}
+                      </text>
+
+                      {/* Right column: GRAPHQL */}
+                      <text x="222" y="31" textAnchor="middle" fontSize="11.5">
+                        GRAPHQL
+                      </text>
+                      <text x="222" y="62" textAnchor="middle" fontSize={githubGraphqlSize}>
+                        {githubGraphqlStr}
+                      </text>
+                      <rect
+                        x="162"
+                        y="68"
+                        width="120"
+                        height="8"
+                        fill="none"
+                        stroke={INK}
+                        strokeWidth="1.2"
+                      />
+                      <rect
+                        x="164"
+                        y="70"
+                        width={Math.round(
+                          117 * Math.min(1, ex.githubGraphqlLeft / ex.githubGraphqlTotal)
+                        )}
+                        height="4.5"
+                      />
+                      <text x="222" y="88" textAnchor="middle" fontSize="11">
+                        {ex.githubGraphqlReset}
+                      </text>
+                      <text x="222" y="102" textAnchor="middle" fontSize="11">
+                        {`of ${ex.githubGraphqlTotal}`}
+                      </text>
+
+                      {/* Footer */}
+                      <rect x="0" y="107" width="296" height="1" />
+                      <text x="148" y="121.5" textAnchor="middle" fontSize="11.5">
+                        REMAINING   /   GITHUB.COM
+                      </text>
+                    </g>
+                  )}
+
+                  {/* COPILOT — Exact GitHubUsage.ps1 two-column layout */}
+                  {state.provider === 'Copilot' && (
+                    <g fill={INK}>
+                      <rect x="147" y="23" width="2" height="81" />
+
+                      {/* Left column: CHAT */}
+                      <text x="74" y="31" textAnchor="middle" fontSize="11.5">
+                        {ex.copilotLeftLabel}
+                      </text>
+                      <text x="74" y="62" textAnchor="middle" fontSize={copilotLeftSize}>
+                        {copilotLeftStr}
+                      </text>
+                      <rect
+                        x="14"
+                        y="68"
+                        width="120"
+                        height="8"
+                        fill="none"
+                        stroke={INK}
+                        strokeWidth="1.2"
+                      />
+                      <rect
+                        x="16"
+                        y="70"
+                        width={Math.round(
+                          117 * Math.min(1, ex.copilotLeftValue / ex.copilotLeftTotal)
+                        )}
+                        height="4.5"
+                      />
+                      <text x="74" y="88" textAnchor="middle" fontSize="11">
+                        {ex.copilotReset}
+                      </text>
+                      <text x="74" y="102" textAnchor="middle" fontSize="11">
+                        {`of ${ex.copilotLeftTotal}`}
+                      </text>
+
+                      {/* Right column: COMPLETIONS */}
+                      <text x="222" y="31" textAnchor="middle" fontSize="11.5">
+                        {ex.copilotRightLabel}
+                      </text>
+                      <text x="222" y="62" textAnchor="middle" fontSize={copilotRightSize}>
+                        {copilotRightStr}
+                      </text>
+                      <rect
+                        x="162"
+                        y="68"
+                        width="120"
+                        height="8"
+                        fill="none"
+                        stroke={INK}
+                        strokeWidth="1.2"
+                      />
+                      <rect
+                        x="164"
+                        y="70"
+                        width={Math.round(
+                          117 * Math.min(1, ex.copilotRightValue / ex.copilotRightTotal)
+                        )}
+                        height="4.5"
+                      />
+                      <text x="222" y="88" textAnchor="middle" fontSize="11">
+                        {ex.copilotReset}
+                      </text>
+                      <text x="222" y="102" textAnchor="middle" fontSize="11">
+                        {`of ${ex.copilotRightTotal}`}
+                      </text>
+
+                      {/* Footer */}
+                      <rect x="0" y="107" width="296" height="1" />
+                      <text x="148" y="121.5" textAnchor="middle" fontSize="11.5">
+                        REMAINING   /   GITHUB.COM
+                      </text>
+                    </g>
+                  )}
+                </g>
+              )}
+            </svg>
           </div>
         </div>
 
-        {/* Enclosure stand / foot indicator */}
-        <div className="mt-3 flex items-center justify-between font-mono text-[10px] text-epaper-300/65">
-          <span>90 × 46 mm front · 79.8 × 34.4 mm viewport</span>
-          <span>Stand: 15° / 25° / 35°</span>
+        {/* Bezel bottom mechanical & live LAN status strip (outside the e-ink glass) */}
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 font-mono text-[10px] text-epaper-300/75">
+          <span>
+            {state.hmacValid ? 'HMAC-SHA256 OK · TCP :48296' : 'AUTH ERR · CHECK PAIR.BIN'}
+          </span>
+          <span>
+            {state.lastReply} {state.rotate180 ? '· 180°' : ''}
+          </span>
         </div>
       </div>
     </div>

@@ -27,12 +27,15 @@ export interface ProviderTelemetry {
   primaryLabel: string;
   secondaryLabel: string;
   primaryReset: string;
+  primaryResetTime: string;
   secondaryReset: string;
+  secondaryResetTime: string;
   burnRatePerHr: number;
   sparkline: number[]; // 12 five-minute bins (1 hour)
   extraMetrics: {
     geminiCalls: number;
     geminiTokens: number;
+    geminiReset: string;
     geminiLastEvent: string;
     antigravityGemini5h: number;
     antigravityGeminiWk: number;
@@ -40,12 +43,17 @@ export interface ProviderTelemetry {
     antigravityClaudeWk: number;
     githubRestLeft: number;
     githubRestTotal: number;
+    githubRestReset: string;
     githubGraphqlLeft: number;
     githubGraphqlTotal: number;
-    copilotPremiumLeft: number;
-    copilotPremiumTotal: number;
-    copilotChatLeft: number;
-    copilotChatTotal: number;
+    githubGraphqlReset: string;
+    copilotLeftLabel: string;
+    copilotLeftValue: number;
+    copilotLeftTotal: number;
+    copilotRightLabel: string;
+    copilotRightValue: number;
+    copilotRightTotal: number;
+    copilotReset: string;
   };
 }
 
@@ -91,7 +99,7 @@ export const SIMULATOR_PRESETS: SimulatorPreset[] = [
   {
     id: 'codex-healthy',
     label: 'Codex Healthy',
-    description: '21% 5h / 82% weekly, active 1h sparkline',
+    description: '76% 5h / 63% weekly, active 1h sparkline',
     command: 'preset codex-healthy',
   },
   {
@@ -182,39 +190,47 @@ export function createInitialSimulatorState(): SimulatorState {
     watchdogFailures: 0,
     weather: {
       location: 'PERTH / AWST',
-      tempC: 24,
-      highC: 29,
-      condition: 'CLEAR SKY',
+      tempC: 23,
+      highC: 27,
+      condition: 'Clear',
       humidityPct: 48,
       windKmh: 14,
-      timeLabel: '6:35 PM',
-      dateLabel: 'FRI 25 DEC',
+      timeLabel: '2:32 PM',
+      dateLabel: 'TUE 14',
     },
     telemetry: {
-      primaryPct: 21,
-      secondaryPct: 82,
-      primaryLabel: '5-HOUR',
+      primaryPct: 76,
+      secondaryPct: 63,
+      primaryLabel: '5 HOUR',
       secondaryLabel: 'WEEKLY',
-      primaryReset: 'Resets in 2h 14m',
-      secondaryReset: 'Resets in 4d 11h',
-      burnRatePerHr: 12,
-      sparkline: [2, 3, 5, 4, 8, 11, 9, 14, 12, 10, 15, 12],
+      primaryReset: 'Resets in 2h 13m',
+      primaryResetTime: '4:45 PM',
+      secondaryReset: 'Resets in 3d 12h',
+      secondaryResetTime: 'Sat 2:32 AM',
+      burnRatePerHr: 14,
+      sparkline: [5, 5, 5, 5, 6, 11, 5, 4, 4, 4, 5, 11],
       extraMetrics: {
         geminiCalls: 42,
-        geminiTokens: 184250,
-        geminiLastEvent: '18:31',
-        antigravityGemini5h: 76,
-        antigravityGeminiWk: 91,
-        antigravityClaude5h: 48,
-        antigravityClaudeWk: 84,
-        githubRestLeft: 4820,
+        geminiTokens: 136542,
+        geminiReset: 'Resets in 9h 28m',
+        geminiLastEvent: '2:31 PM',
+        antigravityGemini5h: 84,
+        antigravityGeminiWk: 62,
+        antigravityClaude5h: 47,
+        antigravityClaudeWk: 73,
+        githubRestLeft: 4186,
         githubRestTotal: 5000,
-        githubGraphqlLeft: 4940,
+        githubRestReset: 'Resets in 0h 36m',
+        githubGraphqlLeft: 2790,
         githubGraphqlTotal: 5000,
-        copilotPremiumLeft: 246,
-        copilotPremiumTotal: 300,
-        copilotChatLeft: 910,
-        copilotChatTotal: 1000,
+        githubGraphqlReset: 'Resets in 0h 25m',
+        copilotLeftLabel: 'CHAT',
+        copilotLeftValue: 143,
+        copilotLeftTotal: 200,
+        copilotRightLabel: 'COMPLETIONS',
+        copilotRightValue: 1680,
+        copilotRightTotal: 2000,
+        copilotReset: 'Resets in 17d 9h',
       },
     },
     logs: [
@@ -500,10 +516,10 @@ export function executeSimulatorCommand(
         watchdogFailures: 0,
         telemetry: {
           ...state.telemetry,
-          primaryPct: 21,
-          secondaryPct: 82,
-          burnRatePerHr: 12,
-          sparkline: [2, 3, 5, 4, 8, 11, 9, 14, 12, 10, 15, 12],
+          primaryPct: 76,
+          secondaryPct: 63,
+          burnRatePerHr: 14,
+          sparkline: [5, 5, 5, 5, 6, 11, 5, 4, 4, 4, 5, 11],
         },
       };
       return performFramePush(state, next, [cmdLog]);
@@ -534,9 +550,9 @@ export function executeSimulatorCommand(
         hmacValid: true,
         telemetry: {
           ...state.telemetry,
-          primaryPct: 64,
-          secondaryPct: 79,
-          burnRatePerHr: 5,
+          primaryPct: 58,
+          secondaryPct: 82,
+          burnRatePerHr: 14,
         },
       };
       return performFramePush(state, next, [
@@ -608,6 +624,12 @@ export function executeSimulatorCommand(
       offlineMode: false,
       staleData: false,
       hmacValid: true,
+      telemetry:
+        parsedProvider === 'Claude' && state.provider !== 'Claude'
+          ? { ...state.telemetry, primaryPct: 58, secondaryPct: 82 }
+          : parsedProvider === 'Codex' && state.provider !== 'Codex'
+            ? { ...state.telemetry, primaryPct: 76, secondaryPct: 63 }
+            : state.telemetry,
     };
 
     if (!wantsSend) {
