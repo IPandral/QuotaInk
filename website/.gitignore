@@ -6,3 +6,8 @@ coverage/
 .env
 .env.local
 .env.*.local
+
+# Override root .gitignore's *.json rule for website manifest and config files
+!package.json
+!package-lock.json
+!tsconfig.json
