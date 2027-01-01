@@ -1,6 +1,6 @@
 # Codex
 
-![Codex dashboard in the 25-degree desk stand](images/codex.png)
+![Codex dashboard in the 25-degree desk stand](images/codex.png?v=2)
 
 *Sample display. Five-hour and weekly allowance remaining, reset countdowns and recent usage.*
 

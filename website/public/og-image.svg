@@ -26,7 +26,7 @@
   <text x="76" y="270" fill="#eceae1" font-family="ui-sans-serif, system-ui, sans-serif" font-size="54" font-weight="700" letter-spacing="-0.03em">AI Subscription Limits</text>
 
   <text x="76" y="330" fill="#9ca3af" font-family="ui-monospace, monospace" font-size="20">Raspberry Pi Pico 2 WH · Waveshare 2.9" 296×128 1-bit e-Paper</text>
-  <text x="76" y="362" fill="#9ca3af" font-family="ui-monospace, monospace" font-size="20">HMAC-SHA256 LAN (:48296) · PicoGuard Watchdog · 6 Providers</text>
+  <text x="76" y="362" fill="#9ca3af" font-family="ui-monospace, monospace" font-size="20">HMAC-SHA256 LAN (:48296) · PicoGuard Watchdog · 8 Providers</text>
 
   <!-- Spec pills -->
   <g transform="translate(76, 416)">

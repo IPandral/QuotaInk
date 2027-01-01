@@ -120,7 +120,7 @@ export function HeroSection() {
 
             <p className="mt-6 max-w-xl text-base leading-relaxed text-epaper-300 sm:text-lg">
               QuotaInk turns a <strong className="font-semibold text-epaper-100">Raspberry Pi Pico 2 WH</strong> and a monochrome{' '}
-              <strong className="font-semibold text-epaper-100">Waveshare 2.9&quot; (296×128)</strong> e-paper panel into a silent Wi-Fi desk gauge for Codex, Claude Code, Gemini CLI, Google Antigravity, GitHub CLI, and Copilot—with automatic 90-second offline weather clock fallback.
+              <strong className="font-semibold text-epaper-100">Waveshare 2.9&quot; (296×128)</strong> e-paper panel into a silent Wi-Fi desk gauge for Codex, Claude Code, OpenCode Go, T3 Code, Gemini CLI, Google Antigravity, GitHub CLI, and Copilot—with automatic 90-second offline weather clock fallback.
             </p>
 
             <div className="mt-8 flex flex-wrap items-center gap-3">

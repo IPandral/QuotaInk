@@ -1,6 +1,6 @@
 # Claude Code
 
-![Claude Code dashboard in the 25-degree desk stand](images/claude.png)
+![Claude Code dashboard in the 25-degree desk stand](images/claude.png?v=2)
 
 *Sample display. Five-hour and weekly limits from the Claude Code status line.*
 

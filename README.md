@@ -2,7 +2,7 @@
 
 A Wi-Fi desk display for Codex, Claude Code, OpenCode Go, T3 Code, Gemini CLI, Antigravity, GitHub CLI and GitHub Copilot. The Windows tray app sends the selected view every 30 seconds. The Pico keeps time, draws the reset countdowns, and switches to a weather clock after 90 seconds without a PC update.
 
-[![Codex dashboard on the 25-degree stand](docs/providers/images/codex.png)](docs/providers/codex.md)
+[![Codex dashboard on the 25-degree stand](docs/providers/images/codex.png?v=2)](docs/providers/codex.md)
 
 [Dashboard gallery](#usage-sources) | [Parts and wiring](PARTS.md) | [Normal and slim cases](#enclosure) | [Normal print guide](Case/Print-guide.md) | [Slim print guide](Case-Slim/Print-guide.md)
 
@@ -67,11 +67,11 @@ Choose a dashboard to open its setup guide. The renders use sample readings. Rig
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <a href="docs/providers/codex.md"><img src="docs/providers/images/codex.png" width="100%" alt="Codex dashboard"></a><br>
+      <a href="docs/providers/codex.md"><img src="docs/providers/images/codex.png?v=2" width="100%" alt="Codex dashboard"></a><br>
       Five-hour and weekly allowance remaining, reset countdowns and recent usage.
     </td>
     <td width="50%" valign="top">
-      <a href="docs/providers/claude.md"><img src="docs/providers/images/claude.png" width="100%" alt="Claude Code dashboard"></a><br>
+      <a href="docs/providers/claude.md"><img src="docs/providers/images/claude.png?v=2" width="100%" alt="Claude Code dashboard"></a><br>
       Five-hour and weekly limits from the Claude Code status line.
     </td>
   </tr>
@@ -81,7 +81,7 @@ Choose a dashboard to open its setup guide. The renders use sample readings. Rig
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <a href="docs/providers/opencode.md"><img src="docs/providers/images/opencode.png" width="100%" alt="OpenCode Go dashboard"></a><br>
+      <a href="docs/providers/opencode.md"><img src="docs/providers/images/opencode.png?v=2" width="100%" alt="OpenCode Go dashboard"></a><br>
       Five-hour and weekly OpenCode Go allowances remaining, reset countdowns and recent usage.
     </td>
     <td width="50%" valign="top">
@@ -99,7 +99,7 @@ Choose a dashboard to open its setup guide. The renders use sample readings. Rig
       Model calls and total tokens recorded on this PC since local midnight.
     </td>
     <td width="50%" valign="top">
-      <a href="docs/providers/antigravity.md"><img src="docs/providers/images/antigravity.png" width="100%" alt="Google Antigravity dashboard"></a><br>
+      <a href="docs/providers/antigravity.md"><img src="docs/providers/images/antigravity.png?v=2" width="100%" alt="Google Antigravity dashboard"></a><br>
       Five-hour and weekly limits for Gemini and Claude/GPT on one screen.
     </td>
   </tr>
@@ -145,7 +145,7 @@ Both sizes have a 90 × 46 mm front and a 2 mm lip. **Print the bezel and back f
 
 | | Normal | Slim |
 | --- | --- | --- |
-| Preview | ![Normal enclosure](Case/Preview.png) | ![Slim enclosure](Case-Slim/Preview.png) |
+| Preview | ![Normal enclosure](Case/Preview.png?v=2) | ![Slim enclosure](Case-Slim/Preview.png?v=2) |
 | **Snap-fit ZIP** | [Normal Snap-Fit](downloads/Pico-Desk-Case-Normal-Snap-Fit.zip?raw=true) | [Slim Snap-Fit ★](downloads/Pico-Desk-Case-Slim-Snap-Fit.zip?raw=true) |
 | **Original ZIP (no clips)** | [Normal Slip-Fit](downloads/Pico-Desk-Case-Normal.zip?raw=true) | [Slim Slip-Fit](downloads/Pico-Desk-Case-Slim.zip?raw=true) |
 | Overall depth | 27.2 mm | 22.2 mm |

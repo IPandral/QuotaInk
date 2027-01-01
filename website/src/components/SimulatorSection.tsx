@@ -190,7 +190,9 @@ export function SimulatorSection() {
               <EinkCanvas state={state} />
 
               {/* Quick Interactive Quota Controls for Codex/Claude */}
-              {!state.offlineMode && (state.provider === 'Codex' || state.provider === 'Claude') && (
+              {!state.offlineMode && (state.provider === 'Codex' ||
+                state.provider === 'Claude' ||
+                state.provider === 'OpenCode') && (
                 <div className="mt-5 grid gap-4 border-t border-obsidian-700/80 pt-4 sm:grid-cols-2">
                   <label className="block">
                     <div className="flex justify-between font-mono text-xs text-epaper-300">

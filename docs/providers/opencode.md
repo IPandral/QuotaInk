@@ -1,6 +1,6 @@
 # OpenCode Go
 
-![OpenCode Go dashboard in the 25-degree desk stand](images/opencode.png)
+![OpenCode Go dashboard in the 25-degree desk stand](images/opencode.png?v=2)
 
 *Sample display. Five-hour and weekly OpenCode Go allowance remaining, reset countdowns and recent usage.*
 

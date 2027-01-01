@@ -259,4 +259,71 @@ describe('computeWindowPace schedule status', () => {
     expect(changed.lastRefreshKind).not.toBe('SKIP');
     expect(changed.lastFrameHash).not.toBe(state.lastFrameHash);
   });
+
+  it('switches to OpenCode Go via Dashboard.ps1 -Provider OpenCode -Send', () => {
+    const initial = createInitialSimulatorState();
+    const claude = executeSimulatorCommand(initial, 'Dashboard.ps1 -Provider Claude -Send');
+    const next = executeSimulatorCommand(claude, 'Dashboard.ps1 -Provider OpenCode -Send');
+    expect(next.provider).toBe('OpenCode');
+    expect(next.lastRefreshKind).not.toBe('ERROR');
+    expect(next.telemetry.primaryPct).toBe(76);
+    expect(next.telemetry.secondaryPct).toBe(63);
+    expect(next.telemetry.burnRatePerHr).toBe(26.2);
+
+    const alias = executeSimulatorCommand(initial, 'Dashboard.ps1 -Provider opencode-go -Send');
+    expect(alias.provider).toBe('OpenCode');
+  });
+
+  it('switches to T3 Code via Dashboard.ps1 -Provider T3Code -Send and exposes spend metrics', () => {
+    const initial = createInitialSimulatorState();
+    const next = executeSimulatorCommand(initial, 'Dashboard.ps1 -Provider T3Code -Send');
+    expect(next.provider).toBe('T3Code');
+    expect(next.lastRefreshKind).not.toBe('ERROR');
+    const ex = next.telemetry.extraMetrics;
+    expect(ex.t3LeftLabel).toBe('TODAY');
+    expect(ex.t3LeftCost).toBe('$11.83');
+    expect(ex.t3RightLabel).toBe('30 DAYS');
+    expect(ex.t3RightCost).toBe('$85.37');
+    expect(ex.t3Status).toBe('CACHED');
+    expect(ex.t3Footer).toBe('21.3M tokens  /  Updated 15 Dec 2:32 PM');
+
+    expect(executeSimulatorCommand(initial, 'Dashboard.ps1 -Provider t3-code -Send').provider).toBe(
+      'T3Code'
+    );
+    expect(executeSimulatorCommand(initial, 'Dashboard.ps1 -Provider t3 -Send').provider).toBe(
+      'T3Code'
+    );
+  });
+
+  it('derives the 4 default Antigravity pace states (BEHIND, BEHIND, AHEAD, ON PACE)', () => {
+    const ex = createInitialSimulatorState().telemetry.extraMetrics;
+    expect(
+      computeWindowPace(
+        ex.antigravityGemini5h,
+        ex.antigravityGemini5hRemainingSec,
+        FIVE_HOUR_WINDOW_SECONDS
+      )?.status
+    ).toBe('BEHIND');
+    expect(
+      computeWindowPace(
+        ex.antigravityGeminiWk,
+        ex.antigravityGeminiWkRemainingSec,
+        WEEKLY_WINDOW_SECONDS
+      )?.status
+    ).toBe('BEHIND');
+    expect(
+      computeWindowPace(
+        ex.antigravityClaude5h,
+        ex.antigravityClaude5hRemainingSec,
+        FIVE_HOUR_WINDOW_SECONDS
+      )?.status
+    ).toBe('AHEAD');
+    expect(
+      computeWindowPace(
+        ex.antigravityClaudeWk,
+        ex.antigravityClaudeWkRemainingSec,
+        WEEKLY_WINDOW_SECONDS
+      )?.status
+    ).toBe('ON PACE');
+  });
 });

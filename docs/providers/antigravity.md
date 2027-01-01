@@ -1,6 +1,6 @@
 # Google Antigravity
 
-![Google Antigravity dashboard in the 25-degree desk stand](images/antigravity.png)
+![Google Antigravity dashboard in the 25-degree desk stand](images/antigravity.png?v=2)
 
 *Sample display. Five-hour and weekly limits for Gemini and Claude/GPT on one screen.*
 
@@ -14,7 +14,7 @@ Complete the [shared build and setup](../../README.md#build-and-setup) once befo
 
 ## Check the display
 
-The Gemini column is on the left and the shared Claude and GPT column is on the right. Each percentage shows how much of the named window remains.
+The Gemini column is on the left and the shared Claude and GPT column is on the right. Each percentage shows how much of the named window remains. When Antigravity includes window reset timestamps, each five-hour and weekly bar also shows a moving vertical pace line for the elapsed portion of the window. A compact status tag below the window title compares usage against elapsed time: **AHEAD** when burning faster than a linear pace, **ON PACE** within 2%, or **BEHIND** when under schedule.
 
 The updater reads the local desktop quota summary every 30 seconds using an undocumented interface tested on Antigravity 2.41.2. Updates to Antigravity may change this interface. The loopback request uses the active daemon's session header in memory. Only display pixels and timing data go to the Pico.
 

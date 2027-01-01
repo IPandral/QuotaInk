@@ -21,11 +21,13 @@ function expectUniqueIds(items: { id: string }[]) {
 }
 
 describe('QuotaInk verified repository dataset integrity', () => {
-  it('contains all 6 committed providers with unique IDs', () => {
+  it('contains all 8 committed providers with unique IDs', () => {
     expectUniqueIds(PROVIDERS);
     expect(PROVIDERS.map((p) => p.id)).toEqual([
       'Codex',
       'Claude',
+      'OpenCode',
+      'T3Code',
       'Gemini',
       'Antigravity',
       'GitHub',

@@ -98,6 +98,16 @@ export interface ProviderTelemetry {
     antigravityGeminiWk: number;
     antigravityClaude5h: number;
     antigravityClaudeWk: number;
+    antigravityGemini5hRemainingSec: number;
+    antigravityGeminiWkRemainingSec: number;
+    antigravityClaude5hRemainingSec: number;
+    antigravityClaudeWkRemainingSec: number;
+    t3LeftLabel: string;
+    t3LeftCost: string;
+    t3RightLabel: string;
+    t3RightCost: string;
+    t3Status: string;
+    t3Footer: string;
     githubRestLeft: number;
     githubRestTotal: number;
     githubRestReset: string;
@@ -170,6 +180,18 @@ export const SIMULATOR_PRESETS: SimulatorPreset[] = [
     label: 'Antigravity 4-Gauge',
     description: 'Gemini & Claude+GPT 5h/weekly gauges',
     command: 'Dashboard.ps1 -Provider Antigravity -Send',
+  },
+  {
+    id: 'opencode',
+    label: 'OpenCode Go',
+    description: '5h & weekly OpenCode Go limits with pace markers',
+    command: 'Dashboard.ps1 -Provider OpenCode -Send',
+  },
+  {
+    id: 't3code',
+    label: 'T3 Code Spend',
+    description: 'Today & 30-day spend summary from local cache',
+    command: 'Dashboard.ps1 -Provider T3Code -Send',
   },
   {
     id: 'claude-stale',
@@ -279,6 +301,16 @@ export function createInitialSimulatorState(): SimulatorState {
         antigravityGeminiWk: 62,
         antigravityClaude5h: 47,
         antigravityClaudeWk: 73,
+        antigravityGemini5hRemainingSec: 7980,
+        antigravityGeminiWkRemainingSec: 302400,
+        antigravityClaude5hRemainingSec: 11700,
+        antigravityClaudeWkRemainingSec: 439200,
+        t3LeftLabel: 'TODAY',
+        t3LeftCost: '$11.83',
+        t3RightLabel: '30 DAYS',
+        t3RightCost: '$85.37',
+        t3Status: 'CACHED',
+        t3Footer: '21.3M tokens  /  Updated 15 Dec 2:32 PM',
         githubRestLeft: 4186,
         githubRestTotal: 5000,
         githubRestReset: 'Resets in 0h 36m',
@@ -421,6 +453,11 @@ function normalizeProvider(raw: string): ProviderId | null {
     codex: 'Codex',
     claude: 'Claude',
     'claude-code': 'Claude',
+    opencode: 'OpenCode',
+    'opencode-go': 'OpenCode',
+    t3code: 'T3Code',
+    't3-code': 'T3Code',
+    t3: 'T3Code',
     gemini: 'Gemini',
     antigravity: 'Antigravity',
     github: 'GitHub',
@@ -450,7 +487,7 @@ export function executeSimulatorCommand(
         cmdLog,
         {
           kind: 'info',
-          text: 'Commands: Dashboard.ps1 -Provider <Codex|Claude|Gemini|Antigravity|GitHub|Copilot> [-Rotate180] [-Send]',
+          text: 'Commands: Dashboard.ps1 -Provider <Codex|Claude|OpenCode|T3Code|Gemini|Antigravity|GitHub|Copilot> [-Rotate180] [-Send]',
         },
         {
           kind: 'info',
@@ -670,7 +707,7 @@ export function executeSimulatorCommand(
           cmdLog,
           {
             kind: 'error',
-            text: `ValidateSet error: "${provMatch[1]}" is not in {Codex, Claude, Gemini, Antigravity, Copilot, GitHub}.`,
+            text: `ValidateSet error: "${provMatch[1]}" is not in {Codex, Claude, OpenCode, T3Code, Gemini, Antigravity, GitHub, Copilot}.`,
           },
         ]),
       };
@@ -690,7 +727,9 @@ export function executeSimulatorCommand(
           ? { ...state.telemetry, primaryPct: 58, secondaryPct: 82 }
           : parsedProvider === 'Codex' && state.provider !== 'Codex'
             ? { ...state.telemetry, primaryPct: 76, secondaryPct: 63 }
-            : state.telemetry,
+            : parsedProvider === 'OpenCode' && state.provider !== 'OpenCode'
+              ? { ...state.telemetry, primaryPct: 76, secondaryPct: 63, burnRatePerHr: 26.2 }
+              : state.telemetry,
     };
 
     if (!wantsSend) {

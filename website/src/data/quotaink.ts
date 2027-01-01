@@ -15,6 +15,8 @@ export const CUSTOM_DOMAIN = 'QuotaInk.matthewrevill.dev';
 export type ProviderId =
   | 'Codex'
   | 'Claude'
+  | 'OpenCode'
+  | 'T3Code'
   | 'Gemini'
   | 'Antigravity'
   | 'GitHub'
@@ -58,6 +60,34 @@ export const PROVIDERS: ProviderSpec[] = [
       '5-hour and weekly % remaining (inverted from used_percentage), reset countdowns, and 1-hour sparkline (claude-hour.csv).',
     staleNote: 'Readings older than 120 s display a STALE indicator.',
     statusNote: 'Tested with sample events; live subscription verification is pending.',
+  },
+  {
+    id: 'OpenCode',
+    name: 'OpenCode Go',
+    headerTitle: 'OPENCODE',
+    collectorScripts: ['windows/OpenCodeUsage.ps1', 'windows/Dashboard.ps1'],
+    docPath: 'docs/providers/opencode.md',
+    authMechanism:
+      'Reads local opencode-go API key from ~/.local/share/opencode/auth.json (or OPENCODE_DATA_DIR / XDG_DATA_HOME) and queries opencode.ai/zen/go/v1/usage.',
+    metricsDisplayed:
+      '5-hour rolling and weekly % remaining, moving schedule pace markers (AHEAD / ON PACE / BEHIND), reset countdowns, and 1-hour sparkline (opencode-hour.csv).',
+    staleNote:
+      'Shows cached values with STALE flag on transient errors; shows OpenCode Go unavailable when unauthenticated.',
+    statusNote: 'Undocumented OpenCode Go usage endpoint; tracks 5-hour and weekly windows.',
+  },
+  {
+    id: 'T3Code',
+    name: 'T3 Code',
+    headerTitle: 'T3 CODE',
+    collectorScripts: ['windows/T3Usage.ps1'],
+    docPath: 'docs/providers/t3code.md',
+    authMechanism:
+      'Reads ~/.t3/userdata/usage-summary-cache-v1.json (or T3CODE_HOME) generated when T3 Code scans local sessions on its Usage page.',
+    metricsDisplayed:
+      'Latest-day (TODAY) and up to 30-day estimated USD spend, CACHED/STALE ribbon, and latest-day token total with cache timestamp.',
+    staleNote:
+      'Marks cache STALE if latest day is not today or scan is older than 24 hours; prompts to open Usage page when missing.',
+    statusNote: 'Reads aggregate daily totals from T3 Code local cache only.',
   },
   {
     id: 'Gemini',
@@ -142,8 +172,8 @@ export const HERO_KEY_METRICS: KeyMetric[] = [
   },
   {
     label: 'Providers',
-    value: '6 Sources',
-    detail: 'Codex, Claude, Gemini, Antigravity, GH',
+    value: '8 Sources',
+    detail: 'Codex, Claude, OpenCode, T3, Gemini, AG, GH',
   },
   {
     label: 'Open License',
@@ -165,11 +195,11 @@ export interface CapabilityCard {
 export const CAPABILITIES: CapabilityCard[] = [
   {
     id: 'providers',
-    tag: '6 USAGE COLLECTORS',
+    tag: '8 USAGE COLLECTORS',
     title: 'Multi-Provider AI & Developer Telemetry',
     description:
-      'Switch views live from the Windows tray icon across Codex, Claude Code, Gemini CLI, Google Antigravity, GitHub CLI, and GitHub Copilot without reflashing firmware.',
-    highlight: 'Codex JSON-RPC · Claude & Gemini Hooks · Antigravity RPC · gh API',
+      'Switch views live from the Windows tray icon across Codex, Claude Code, OpenCode Go, T3 Code, Gemini CLI, Google Antigravity, GitHub CLI, and GitHub Copilot without reflashing firmware.',
+    highlight: 'Codex JSON-RPC · Claude & Gemini Hooks · OpenCode & T3 · Antigravity RPC · gh API',
     sourcePath: 'windows/Dashboard.ps1',
     span: 'wide',
   },
@@ -239,13 +269,15 @@ export const ARCHITECTURE_NODES: ArchitectureNode[] = [
   {
     id: 'collectors',
     label: 'Provider Collectors',
-    subtitle: '6 Local & CLI Sources',
+    subtitle: '8 Local & CLI Sources',
     layer: 'windows',
     summary:
-      'Reads subscription allowances and local tool telemetry using each tool’s native mechanism: Codex JSON-RPC app-server, Claude Code statusLine hook, Gemini CLI AfterModel hook, Antigravity local RPC, and GitHub CLI API.',
+      'Reads subscription allowances and local tool telemetry using each tool’s native mechanism: Codex JSON-RPC app-server, Claude Code statusLine hook, OpenCode Go usage endpoint, T3 Code local usage cache, Gemini CLI AfterModel hook, Antigravity local RPC, and GitHub CLI API.',
     specs: [
       'Codex: codex.exe app-server → account/rateLimits/read',
       'Claude: statusLine hook → claude-usage.json (stale > 120 s)',
+      'OpenCode Go: local auth.json API key → opencode.ai/zen/go/v1/usage',
+      'T3 Code: ~/.t3/userdata/usage-summary-cache-v1.json daily spend cache',
       'Gemini: AfterModel Node hook → gemini\\YYYY-MM-DD.csv',
       'Antigravity: 127.0.0.1 RetrieveUserQuotaSummary + CSRF token',
       'GitHub / Copilot: gh.exe api (10 s timeout, GH_PROMPT_DISABLED=1)',
@@ -254,6 +286,8 @@ export const ARCHITECTURE_NODES: ArchitectureNode[] = [
       { label: 'windows/Dashboard.ps1', path: 'windows/Dashboard.ps1' },
       { label: 'windows/ClaudeStatus.ps1', path: 'windows/ClaudeStatus.ps1' },
       { label: 'windows/ClaudeAllowance.ps1', path: 'windows/ClaudeAllowance.ps1' },
+      { label: 'windows/OpenCodeUsage.ps1', path: 'windows/OpenCodeUsage.ps1' },
+      { label: 'windows/T3Usage.ps1', path: 'windows/T3Usage.ps1' },
       { label: 'windows/GeminiStatus.cjs', path: 'windows/GeminiStatus.cjs' },
       { label: 'windows/AntigravityUsage.ps1', path: 'windows/AntigravityUsage.ps1' },
       { label: 'windows/GitHubUsage.ps1', path: 'windows/GitHubUsage.ps1' },
@@ -691,7 +725,7 @@ export const REFERENCE_ITEMS: ReferenceItem[] = [
     kind: 'ValidateSet Parameter',
     defaultOrValue: 'Codex',
     description:
-      'Selects active usage provider: Codex, Claude, Gemini, Antigravity, Copilot, or GitHub.',
+      'Selects active usage provider: Codex, Claude, OpenCode, T3Code, Gemini, Antigravity, Copilot, or GitHub.',
     sourcePath: 'windows/Dashboard.ps1',
   },
   {

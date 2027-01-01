@@ -14,6 +14,8 @@ const FONT_MONO = '"JetBrains Mono", ui-monospace, monospace';
 const PROVIDER_TITLES: Record<SimulatorState['provider'], string> = {
   Codex: 'CODEX / PLUS',
   Claude: 'CLAUDE',
+  OpenCode: 'OPENCODE',
+  T3Code: 'T3 CODE',
   Gemini: 'GEMINI CLI',
   Antigravity: 'ANTIGRAVITY',
   GitHub: 'GITHUB API',
@@ -155,6 +157,139 @@ function QuotaColumn({
       <text x={cx} y={102} textAnchor="middle" fontSize={11}>
         {resetTime}
       </text>
+    </g>
+  );
+}
+
+function AntigravityGauge({
+  cx,
+  top,
+  windowLabel,
+  pct,
+  remainingSec,
+  windowSec,
+}: {
+  cx: number;
+  top: number;
+  windowLabel: string;
+  pct: number;
+  remainingSec: number;
+  windowSec: number;
+}) {
+  // Mirrors AntigravityUsage.ps1 gauge: window title, compact pace pill, pct, bar, moving marker.
+  const pace = computeWindowPace(pct, remainingSec, windowSec);
+  const labelX = cx - 36;
+
+  let pillW = 0;
+  let pillX = 0;
+  let markerX = 0;
+  let haloLeft = 0;
+  let haloWidth = 0;
+  if (pace) {
+    pillW = Math.max(26, pace.status.length * 5.2 + 6);
+    pillX = labelX - pillW / 2;
+    markerX = cx - 59 + Math.round(117 * pace.timeLeftFraction);
+    haloLeft = Math.max(cx - 60, markerX - 1);
+    haloWidth = Math.min(cx + 60, markerX + 2) - haloLeft + 1;
+  }
+
+  return (
+    <g>
+      {pace ? (
+        <>
+          <text x={labelX} y={top + 11} textAnchor="middle" fontSize={10.5}>
+            {windowLabel}
+          </text>
+          {pace.status === 'AHEAD' && (
+            <>
+              <rect x={pillX} y={top + 14.5} width={pillW} height={10.5} fill={INK} />
+              <text
+                x={labelX}
+                y={top + 22.5}
+                textAnchor="middle"
+                fill={PAPER}
+                fontSize={8.5}
+                data-testid="pace-badge"
+              >
+                {pace.status}
+              </text>
+            </>
+          )}
+          {pace.status === 'BEHIND' && (
+            <>
+              <rect
+                x={pillX}
+                y={top + 14.5}
+                width={pillW}
+                height={10.5}
+                fill="none"
+                stroke={INK}
+                strokeWidth={1}
+              />
+              <text
+                x={labelX}
+                y={top + 22.5}
+                textAnchor="middle"
+                fill={INK}
+                fontSize={8.5}
+                data-testid="pace-badge"
+              >
+                {pace.status}
+              </text>
+            </>
+          )}
+          {pace.status === 'ON PACE' && (
+            <text
+              x={labelX}
+              y={top + 22.5}
+              textAnchor="middle"
+              fill={INK}
+              fontSize={8.5}
+              data-testid="pace-badge"
+            >
+              {pace.status}
+            </text>
+          )}
+        </>
+      ) : (
+        <text x={labelX} y={top + 18} textAnchor="middle" fontSize={12}>
+          {windowLabel}
+        </text>
+      )}
+
+      <text x={cx + 27} y={top + 22} textAnchor="middle" fontSize={22}>
+        {`${pct}%`}
+      </text>
+      <rect
+        x={cx - 61}
+        y={top + 28}
+        width={122}
+        height={6}
+        fill="none"
+        stroke={INK}
+        strokeWidth={1.1}
+      />
+      <rect
+        x={cx - 59}
+        y={top + 29.5}
+        width={Math.round((119 * clampPct(pct)) / 100)}
+        height={3}
+      />
+
+      {pace && (
+        <>
+          {/* White halo keeps the marker visible over the black fill */}
+          <rect x={haloLeft} y={top + 29} width={haloWidth} height={4.5} fill={PAPER} />
+          <rect
+            x={markerX}
+            y={top + 26}
+            width={2}
+            height={10}
+            fill={INK}
+            data-testid="pace-marker"
+          />
+        </>
+      )}
     </g>
   );
 }
@@ -329,8 +464,10 @@ export function EinkCanvas({ state }: { state: SimulatorState }) {
                     {state.weather.timeLabel}
                   </text>
 
-                  {/* CODEX & CLAUDE — Exact Dashboard.ps1 two-column layout */}
-                  {(state.provider === 'Codex' || state.provider === 'Claude') && (
+                  {/* CODEX, CLAUDE & OPENCODE — Exact Dashboard.ps1 two-column layout */}
+                  {(state.provider === 'Codex' ||
+                    state.provider === 'Claude' ||
+                    state.provider === 'OpenCode') && (
                     <g fill={INK}>
                       <rect x="147" y="23" width="2" height="81" />
 
@@ -424,7 +561,7 @@ export function EinkCanvas({ state }: { state: SimulatorState }) {
                     </g>
                   )}
 
-                  {/* ANTIGRAVITY — Exact AntigravityUsage.ps1 4-gauge + black LEFT ribbon */}
+                  {/* ANTIGRAVITY — Exact AntigravityUsage.ps1 4-gauge + pace markers + black LEFT ribbon */}
                   {state.provider === 'Antigravity' && (
                     <g fill={INK}>
                       <rect x="147" y="22" width="2" height="103" />
@@ -437,49 +574,21 @@ export function EinkCanvas({ state }: { state: SimulatorState }) {
                         CLAUDE + GPT
                       </text>
 
-                      {/* Upper Row: 5 HOUR */}
-                      <text x="38" y="55" textAnchor="middle" fontSize="11">
-                        5 HOUR
-                      </text>
-                      <text x="101" y="59" textAnchor="middle" fontSize="22">
-                        {`${ex.antigravityGemini5h}%`}
-                      </text>
-                      <rect
-                        x="13"
-                        y="65"
-                        width="122"
-                        height="6"
-                        fill="none"
-                        stroke={INK}
-                        strokeWidth="1.1"
+                      <AntigravityGauge
+                        cx={74}
+                        top={37}
+                        windowLabel="5 HOUR"
+                        pct={ex.antigravityGemini5h}
+                        remainingSec={ex.antigravityGemini5hRemainingSec}
+                        windowSec={FIVE_HOUR_WINDOW_SECONDS}
                       />
-                      <rect
-                        x="15"
-                        y="66.5"
-                        width={Math.round((119 * clampPct(ex.antigravityGemini5h)) / 100)}
-                        height="3"
-                      />
-
-                      <text x="186" y="55" textAnchor="middle" fontSize="11">
-                        5 HOUR
-                      </text>
-                      <text x="249" y="59" textAnchor="middle" fontSize="22">
-                        {`${ex.antigravityClaude5h}%`}
-                      </text>
-                      <rect
-                        x="161"
-                        y="65"
-                        width="122"
-                        height="6"
-                        fill="none"
-                        stroke={INK}
-                        strokeWidth="1.1"
-                      />
-                      <rect
-                        x="163"
-                        y="66.5"
-                        width={Math.round((119 * clampPct(ex.antigravityClaude5h)) / 100)}
-                        height="3"
+                      <AntigravityGauge
+                        cx={222}
+                        top={37}
+                        windowLabel="5 HOUR"
+                        pct={ex.antigravityClaude5h}
+                        remainingSec={ex.antigravityClaude5hRemainingSec}
+                        windowSec={FIVE_HOUR_WINDOW_SECONDS}
                       />
 
                       {/* Full-width Black Center Ribbon: LEFT */}
@@ -488,50 +597,67 @@ export function EinkCanvas({ state }: { state: SimulatorState }) {
                         LEFT
                       </text>
 
-                      {/* Lower Row: WEEKLY */}
-                      <text x="38" y="109" textAnchor="middle" fontSize="11">
-                        WEEKLY
-                      </text>
-                      <text x="101" y="113" textAnchor="middle" fontSize="22">
-                        {`${ex.antigravityGeminiWk}%`}
-                      </text>
-                      <rect
-                        x="13"
-                        y="119"
-                        width="122"
-                        height="6"
-                        fill="none"
-                        stroke={INK}
-                        strokeWidth="1.1"
+                      <AntigravityGauge
+                        cx={74}
+                        top={91}
+                        windowLabel="WEEKLY"
+                        pct={ex.antigravityGeminiWk}
+                        remainingSec={ex.antigravityGeminiWkRemainingSec}
+                        windowSec={WEEKLY_WINDOW_SECONDS}
                       />
-                      <rect
-                        x="15"
-                        y="120.5"
-                        width={Math.round((119 * clampPct(ex.antigravityGeminiWk)) / 100)}
-                        height="3"
+                      <AntigravityGauge
+                        cx={222}
+                        top={91}
+                        windowLabel="WEEKLY"
+                        pct={ex.antigravityClaudeWk}
+                        remainingSec={ex.antigravityClaudeWkRemainingSec}
+                        windowSec={WEEKLY_WINDOW_SECONDS}
                       />
+                    </g>
+                  )}
 
-                      <text x="186" y="109" textAnchor="middle" fontSize="11">
-                        WEEKLY
+                  {/* T3 CODE — Exact T3Usage.ps1 two-column spend layout */}
+                  {state.provider === 'T3Code' && (
+                    <g fill={INK}>
+                      <rect x="147" y="23" width="2" height="50" />
+
+                      {/* Left column: latest day */}
+                      <text x="74" y="31" textAnchor="middle" fontSize="12">
+                        {ex.t3LeftLabel}
                       </text>
-                      <text x="249" y="113" textAnchor="middle" fontSize="22">
-                        {`${ex.antigravityClaudeWk}%`}
+                      <text
+                        x="74"
+                        y="62"
+                        textAnchor="middle"
+                        fontSize={fitFontSize(ex.t3LeftCost, 31, 198)}
+                      >
+                        {ex.t3LeftCost}
                       </text>
-                      <rect
-                        x="161"
-                        y="119"
-                        width="122"
-                        height="6"
-                        fill="none"
-                        stroke={INK}
-                        strokeWidth="1.1"
-                      />
-                      <rect
-                        x="163"
-                        y="120.5"
-                        width={Math.round((119 * clampPct(ex.antigravityClaudeWk)) / 100)}
-                        height="3"
-                      />
+
+                      {/* Right column: 30 days */}
+                      <text x="222" y="31" textAnchor="middle" fontSize="12">
+                        {ex.t3RightLabel}
+                      </text>
+                      <text
+                        x="222"
+                        y="62"
+                        textAnchor="middle"
+                        fontSize={fitFontSize(ex.t3RightCost, 31, 198)}
+                      >
+                        {ex.t3RightCost}
+                      </text>
+
+                      {/* Full-width ribbon: CACHED / STALE */}
+                      <rect x="0" y="76" width="296" height="16" fill={INK} />
+                      <text x="148" y="88" textAnchor="middle" fill={PAPER} fontSize="10.5">
+                        {ex.t3Status}
+                      </text>
+
+                      {/* Footer */}
+                      <rect x="0" y="107" width="296" height="1" />
+                      <text x="148" y="121" textAnchor="middle" fontSize="11">
+                        {ex.t3Footer}
+                      </text>
                     </g>
                   )}
 
