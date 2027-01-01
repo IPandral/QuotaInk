@@ -1,30 +1,26 @@
 import { ReleaseProvider } from './context/ReleaseContext';
 import { Navbar } from './components/Navbar';
 import { HeroSection } from './components/HeroSection';
-import { CapabilitiesBento } from './components/CapabilitiesBento';
-import { SimulatorSection } from './components/SimulatorSection';
-import { ArchitectureSection } from './components/ArchitectureSection';
-import { MetricsSection } from './components/MetricsSection';
+import { HardwareSection } from './components/HardwareSection';
 import { QuickStartSection } from './components/QuickStartSection';
-import { ReferenceSection } from './components/ReferenceSection';
+import { SpecsSection } from './components/SpecsSection';
 import { Footer } from './components/Footer';
 
-export default function App() {
+export function App() {
   return (
     <ReleaseProvider>
       <div className="min-h-screen bg-obsidian-950 text-epaper-50">
         <Navbar />
         <main>
           <HeroSection />
-          <CapabilitiesBento />
-          <SimulatorSection />
-          <ArchitectureSection />
-          <MetricsSection />
+          <HardwareSection />
           <QuickStartSection />
-          <ReferenceSection />
+          <SpecsSection />
         </main>
         <Footer />
       </div>
     </ReleaseProvider>
   );
 }
+
+export default App;
