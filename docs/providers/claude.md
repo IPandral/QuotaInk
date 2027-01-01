@@ -24,7 +24,7 @@ Complete the [shared build and setup](../../README.md#build-and-setup) once befo
 
 ## Check the display
 
-The two gauges show remaining allowance. Claude reports the percentage used, so 20% used appears as 80% remaining. A window can be absent until a response supplies it. Readings older than two minutes show **STALE**.
+The two gauges show remaining allowance. Claude reports the percentage used, so 20% used appears as 80% remaining. A window can be absent until a response supplies it. Readings older than two minutes show **STALE**. Each bar includes a moving vertical pace line showing how much of the reset window remains, and a status tag beside the window title compares usage against elapsed time: **AHEAD +X%** when burning faster than a linear pace, **ON PACE** within 2%, or **BEHIND -X%** when you have used less than schedule.
 
 Check the timestamp on %LOCALAPPDATA%\EinkDisplay\claude-usage.json after a response. If it does not update, check the script path and the status line configuration. The bridge saves only the percentages, reset times and a timestamp.
 
@@ -34,4 +34,4 @@ The bridge has been tested with sample events. Live subscription verification is
 
 Allow up to 30 seconds for the next update. If the screen stays on the weather clock, check %LOCALAPPDATA%\EinkDisplay\status.txt and the [Wi-Fi troubleshooting steps](../../README.md#operation-and-troubleshooting).
 
-[All six dashboards](../../README.md#usage-sources) | [Parts list](../../PARTS.md)
+[All eight dashboards](../../README.md#usage-sources) | [Parts list](../../PARTS.md)

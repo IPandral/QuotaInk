@@ -1,6 +1,6 @@
 # Pico Ink AI Dashboard
 
-A Wi-Fi desk display for Codex, Claude Code, Gemini CLI, Antigravity, GitHub CLI and GitHub Copilot. The Windows tray app sends the selected view every 30 seconds. The Pico keeps time, draws the reset countdowns, and switches to a weather clock after 90 seconds without a PC update.
+A Wi-Fi desk display for Codex, Claude Code, OpenCode Go, T3 Code, Gemini CLI, Antigravity, GitHub CLI and GitHub Copilot. The Windows tray app sends the selected view every 30 seconds. The Pico keeps time, draws the reset countdowns, and switches to a weather clock after 90 seconds without a PC update.
 
 [![Codex dashboard on the 25-degree stand](docs/providers/images/codex.png)](docs/providers/codex.md)
 
@@ -73,6 +73,20 @@ Choose a dashboard to open its setup guide. The renders use sample readings. Rig
     <td width="50%" valign="top">
       <a href="docs/providers/claude.md"><img src="docs/providers/images/claude.png" width="100%" alt="Claude Code dashboard"></a><br>
       Five-hour and weekly limits from the Claude Code status line.
+    </td>
+  </tr>
+  <tr>
+    <th width="50%" align="center"><a href="docs/providers/opencode.md">OpenCode Go</a></th>
+    <th width="50%" align="center"><a href="docs/providers/t3code.md">T3 Code</a></th>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="docs/providers/opencode.md"><img src="docs/providers/images/opencode.png" width="100%" alt="OpenCode Go dashboard"></a><br>
+      Five-hour and weekly OpenCode Go allowances remaining, reset countdowns and recent usage.
+    </td>
+    <td width="50%" valign="top">
+      <a href="docs/providers/t3code.md"><img src="docs/providers/images/t3code.png" width="100%" alt="T3 Code dashboard"></a><br>
+      Today's and up to 30 days of estimated spend and tokens from T3 Code's local usage summary.
     </td>
   </tr>
   <tr>

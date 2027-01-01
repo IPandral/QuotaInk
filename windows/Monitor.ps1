@@ -13,6 +13,8 @@ $providers = [ordered]@{
     Claude='Claude Code'
     Gemini='Gemini CLI'
     Antigravity='Antigravity'
+    OpenCode='OpenCode Go'
+    T3Code='T3 Code'
     Copilot='GitHub Copilot'
     GitHub='GitHub CLI (API limits)'
 }

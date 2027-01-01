@@ -14,7 +14,7 @@ Complete the [shared build and setup](../../README.md#build-and-setup) once befo
 
 ## Check the display
 
-The left gauge shows the five-hour allowance remaining. The right gauge shows the weekly allowance remaining. Each bar includes a countdown and a local reset time. The small graph groups recent usage into five-minute intervals. The hourly estimate appears after five minutes of samples.
+The left gauge shows the five-hour allowance remaining. The right gauge shows the weekly allowance remaining. Each bar includes a countdown, a local reset time and a moving vertical pace line showing how much of the reset window remains. A status tag beside the window title compares usage against elapsed time: **AHEAD +X%** when burning faster than a linear pace, **ON PACE** within 2%, or **BEHIND -X%** when you have used less than schedule. The small graph groups recent usage into five-minute intervals. The hourly estimate appears after five minutes of samples.
 
 If readings stop, check that Codex is signed in and that this command finds its executable.
 
@@ -28,4 +28,4 @@ The updater calls account/rateLimits/read on the local Codex app server. The cur
 
 Allow up to 30 seconds for the next update. If the screen stays on the weather clock, check %LOCALAPPDATA%\EinkDisplay\status.txt and the [Wi-Fi troubleshooting steps](../../README.md#operation-and-troubleshooting).
 
-[All six dashboards](../../README.md#usage-sources) | [Parts list](../../PARTS.md)
+[All eight dashboards](../../README.md#usage-sources) | [Parts list](../../PARTS.md)

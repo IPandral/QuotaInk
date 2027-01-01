@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
   BITMAP_BYTES,
+  computeWindowPace,
   createInitialSimulatorState,
   executeSimulatorCommand,
+  FIVE_HOUR_WINDOW_SECONDS,
   FOOTER_BYTES,
   FRAME_HEIGHT,
   FRAME_WIDTH,
@@ -12,6 +14,8 @@ import {
   PAYLOAD_BYTES,
   SIGNED_TCP_BYTES,
   UDP_DISCOVERY_BYTES,
+  PACE_DEADBAND_PCT,
+  WEEKLY_WINDOW_SECONDS,
 } from '../lib/simulator';
 
 describe('QuotaInk E-Ink & LAN Simulator engine', () => {
@@ -129,5 +133,130 @@ describe('QuotaInk E-Ink & LAN Simulator engine', () => {
     expect(state.logs[state.logs.length - 1]?.text).toContain('discover');
     state = executeSimulatorCommand(state, 'clear');
     expect(state.logs).toHaveLength(0);
+  });
+});
+
+
+describe('computeWindowPace schedule status', () => {
+  const H = 3600;
+
+  it('exports the pace constants', () => {
+    expect(FIVE_HOUR_WINDOW_SECONDS).toBe(18000);
+    expect(WEEKLY_WINDOW_SECONDS).toBe(604800);
+    expect(PACE_DEADBAND_PCT).toBe(2);
+  });
+
+  it('is BEHIND when halfway through the week with 70% left (30% used)', () => {
+    const pace = computeWindowPace(70, 3.5 * 86400, WEEKLY_WINDOW_SECONDS);
+    expect(pace).not.toBeNull();
+    expect(pace?.timeLeftFraction).toBe(0.5);
+    expect(pace?.expectedLeftPct).toBe(50);
+    expect(pace?.deltaPct).toBe(-20);
+    expect(pace?.status).toBe('BEHIND');
+    expect(pace?.label).toBe('BEHIND -20%');
+  });
+
+  it('matches the OpenCode example: 97% left with 2d 4h remaining', () => {
+    const pace = computeWindowPace(97, 52 * H, WEEKLY_WINDOW_SECONDS);
+    expect(pace?.status).toBe('BEHIND');
+    expect(pace?.roundedDelta).toBe(-66);
+    expect(pace?.label).toBe('BEHIND -66%');
+  });
+
+  it('is AHEAD with 6% left and 2h 13m remaining of 5h', () => {
+    const pace = computeWindowPace(6, 7980, FIVE_HOUR_WINDOW_SECONDS);
+    expect(pace?.status).toBe('AHEAD');
+    expect(pace?.roundedDelta).toBe(38);
+    expect(pace?.label).toBe('AHEAD +38%');
+  });
+
+  it('is ON PACE within the +/-2% deadband', () => {
+    const exact = computeWindowPace(50, 3.5 * 86400, WEEKLY_WINDOW_SECONDS);
+    expect(exact?.deltaPct).toBe(0);
+    expect(exact?.status).toBe('ON PACE');
+    expect(exact?.label).toBe('ON PACE');
+
+    const slightlyBehind = computeWindowPace(51.5, 3.5 * 86400, WEEKLY_WINDOW_SECONDS);
+    expect(slightlyBehind?.deltaPct).toBeCloseTo(-1.5);
+    expect(slightlyBehind?.status).toBe('ON PACE');
+
+    const slightlyAhead = computeWindowPace(48.5, 3.5 * 86400, WEEKLY_WINDOW_SECONDS);
+    expect(slightlyAhead?.status).toBe('ON PACE');
+  });
+
+  it('flips status exactly at the deadband boundary', () => {
+    expect(computeWindowPace(52, 3.5 * 86400, WEEKLY_WINDOW_SECONDS)?.status).toBe('BEHIND');
+    expect(computeWindowPace(52, 3.5 * 86400, WEEKLY_WINDOW_SECONDS)?.label).toBe('BEHIND -2%');
+    expect(computeWindowPace(48, 3.5 * 86400, WEEKLY_WINDOW_SECONDS)?.status).toBe('AHEAD');
+    expect(computeWindowPace(48, 3.5 * 86400, WEEKLY_WINDOW_SECONDS)?.label).toBe('AHEAD +2%');
+  });
+
+  it('clamps out-of-range inputs', () => {
+    // remaining > window -> fraction clamps to 1
+    const over = computeWindowPace(90, 2 * FIVE_HOUR_WINDOW_SECONDS, FIVE_HOUR_WINDOW_SECONDS);
+    expect(over?.timeLeftFraction).toBe(1);
+    expect(over?.expectedLeftPct).toBe(100);
+    expect(over?.status).toBe('AHEAD');
+    expect(over?.label).toBe('AHEAD +10%');
+
+    // leftPct > 100 and < 0 clamp
+    const high = computeWindowPace(150, 0.5 * FIVE_HOUR_WINDOW_SECONDS, FIVE_HOUR_WINDOW_SECONDS);
+    expect(high?.deltaPct).toBe(-50);
+    const low = computeWindowPace(-20, 0.5 * FIVE_HOUR_WINDOW_SECONDS, FIVE_HOUR_WINDOW_SECONDS);
+    expect(low?.deltaPct).toBe(50);
+
+    // zero remaining -> fraction 0
+    const zero = computeWindowPace(10, 0, FIVE_HOUR_WINDOW_SECONDS);
+    expect(zero?.timeLeftFraction).toBe(0);
+    expect(zero?.status).toBe('BEHIND');
+  });
+
+  it('returns null for invalid inputs', () => {
+    expect(computeWindowPace(50, 100, 0)).toBeNull();
+    expect(computeWindowPace(50, 100, -5)).toBeNull();
+    expect(computeWindowPace(50, -1, 1000)).toBeNull();
+    expect(computeWindowPace(Number.NaN, 100, 1000)).toBeNull();
+    expect(computeWindowPace(50, Number.NaN, 1000)).toBeNull();
+    expect(computeWindowPace(50, 100, Number.NaN)).toBeNull();
+    expect(computeWindowPace(50, Number.POSITIVE_INFINITY, 1000)).toBeNull();
+    expect(computeWindowPace(50, 100, Number.POSITIVE_INFINITY)).toBeNull();
+  });
+
+  it('seeds default telemetry remaining seconds and derives default paces', () => {
+    const state = createInitialSimulatorState();
+    expect(state.telemetry.primaryRemainingSeconds).toBe(7980);
+    expect(state.telemetry.secondaryRemainingSeconds).toBe(302400);
+
+    const primary = computeWindowPace(
+      state.telemetry.primaryPct,
+      state.telemetry.primaryRemainingSeconds,
+      FIVE_HOUR_WINDOW_SECONDS
+    );
+    expect(primary?.label).toBe('BEHIND -32%');
+    const secondary = computeWindowPace(
+      state.telemetry.secondaryPct,
+      state.telemetry.secondaryRemainingSeconds,
+      WEEKLY_WINDOW_SECONDS
+    );
+    expect(secondary?.timeLeftFraction).toBe(0.5);
+    expect(secondary?.label).toBe('BEHIND -13%');
+
+    const low = executeSimulatorCommand(state, 'preset codex-low');
+    const lowPace = computeWindowPace(
+      low.telemetry.primaryPct,
+      low.telemetry.primaryRemainingSeconds,
+      FIVE_HOUR_WINDOW_SECONDS
+    );
+    expect(lowPace?.label).toBe('AHEAD +38%');
+  });
+
+  it('invalidates the frame hash when remaining seconds change', () => {
+    const state = createInitialSimulatorState();
+    const changed = executeSimulatorCommand(
+      { ...state, telemetry: { ...state.telemetry, primaryRemainingSeconds: 3600 } },
+      'push'
+    );
+    expect(changed.lastRefreshKind).not.toBe('SKIP');
+    expect(changed.lastFrameHash).not.toBe(state.lastFrameHash);
   });
 });

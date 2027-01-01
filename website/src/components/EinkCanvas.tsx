@@ -1,4 +1,10 @@
-import type { SimulatorState } from '../lib/simulator';
+import {
+  computeWindowPace,
+  FIVE_HOUR_WINDOW_SECONDS,
+  WEEKLY_WINDOW_SECONDS,
+  type SimulatorState,
+  type WindowPace,
+} from '../lib/simulator';
 
 const INK = '#111210';
 const PAPER = '#e9e8e1';
@@ -23,6 +29,136 @@ function fitFontSize(text: string, maxSize: number, budget: number): number {
   return Math.min(maxSize, Math.floor(budget / text.length));
 }
 
+function QuotaColumn({
+  cx,
+  label,
+  pct,
+  pace,
+  resetText,
+  resetTime,
+}: {
+  cx: number;
+  label: string;
+  pct: number;
+  pace: WindowPace | null;
+  resetText: string;
+  resetTime: string;
+}) {
+  // Mirrors Dashboard.ps1 two-column quota layout with pace badge + moving marker.
+  const badgeRight = cx + 64;
+  const badgeWidth = pace ? Math.max(28, pace.label.length * 5.4 + 8) : 0;
+  const badgeX = badgeRight - badgeWidth;
+
+  let markerX = 0;
+  let haloLeft = 0;
+  let haloWidth = 0;
+  if (pace) {
+    markerX = cx - 58 + Math.round(115 * pace.timeLeftFraction);
+    haloLeft = Math.max(cx - 59, markerX - 1);
+    haloWidth = Math.min(cx + 59, markerX + 2) - haloLeft + 1;
+  }
+
+  return (
+    <g>
+      <text x={cx - 64} y={30} fontSize={10.5}>
+        {label}
+      </text>
+
+      {pace?.status === 'AHEAD' && (
+        <>
+          <rect x={badgeX} y={21} width={badgeWidth} height={11.5} fill={INK} />
+          <text
+            x={badgeRight - 4}
+            y={30}
+            textAnchor="end"
+            fill={PAPER}
+            fontSize={9.5}
+            data-testid="pace-badge"
+          >
+            {pace.label}
+          </text>
+        </>
+      )}
+      {pace?.status === 'BEHIND' && (
+        <>
+          <rect
+            x={badgeX}
+            y={21}
+            width={badgeWidth}
+            height={11.5}
+            fill="none"
+            stroke={INK}
+            strokeWidth={1}
+          />
+          <text
+            x={badgeRight - 4}
+            y={30}
+            textAnchor="end"
+            fill={INK}
+            fontSize={9.5}
+            data-testid="pace-badge"
+          >
+            {pace.label}
+          </text>
+        </>
+      )}
+      {pace?.status === 'ON PACE' && (
+        <text
+          x={badgeRight}
+          y={30}
+          textAnchor="end"
+          fill={INK}
+          fontSize={9.5}
+          data-testid="pace-badge"
+        >
+          {pace.label}
+        </text>
+      )}
+
+      <text x={cx} y={61} textAnchor="middle" fontSize={31}>
+        {`${pct}%`}
+      </text>
+      <rect
+        x={cx - 60}
+        y={67}
+        width={120}
+        height={8}
+        fill="none"
+        stroke={INK}
+        strokeWidth={1.2}
+      />
+      <rect
+        x={cx - 58}
+        y={69}
+        width={Math.round((117 * clampPct(pct)) / 100)}
+        height={4.5}
+      />
+
+      {pace && (
+        <>
+          {/* White halo keeps the marker visible over the black fill */}
+          <rect x={haloLeft} y={68} width={haloWidth} height={6.5} fill={PAPER} />
+          <rect
+            x={markerX}
+            y={65}
+            width={2}
+            height={12}
+            fill={INK}
+            data-testid="pace-marker"
+          />
+        </>
+      )}
+
+      <text x={cx} y={88} textAnchor="middle" fontSize={11}>
+        {resetText}
+      </text>
+      <text x={cx} y={102} textAnchor="middle" fontSize={11}>
+        {resetTime}
+      </text>
+    </g>
+  );
+}
+
 export function EinkCanvas({ state }: { state: SimulatorState }) {
   const flashClass =
     state.lastRefreshKind === 'FULL' || state.lastRefreshKind === 'OFFLINE'
@@ -39,6 +175,16 @@ export function EinkCanvas({ state }: { state: SimulatorState }) {
   const t = state.telemetry;
   const ex = t.extraMetrics;
   const maxSpark = Math.max(...t.sparkline, 1);
+  const primaryPace = computeWindowPace(
+    t.primaryPct,
+    t.primaryRemainingSeconds,
+    FIVE_HOUR_WINDOW_SECONDS
+  );
+  const secondaryPace = computeWindowPace(
+    t.secondaryPct,
+    t.secondaryRemainingSeconds,
+    WEEKLY_WINDOW_SECONDS
+  );
 
   // Split offline time "2:32 PM" into ["2:32", "PM"]
   const [offlineTimeMain, offlineMeridiem = 'PM'] = state.weather.timeLabel.split(' ');
@@ -189,62 +335,24 @@ export function EinkCanvas({ state }: { state: SimulatorState }) {
                       <rect x="147" y="23" width="2" height="81" />
 
                       {/* Left column (cx = 74): 5 HOUR */}
-                      <text x="74" y="31" textAnchor="middle" fontSize="11">
-                        5 HOUR
-                      </text>
-                      <text x="74" y="61" textAnchor="middle" fontSize="31">
-                        {`${t.primaryPct}%`}
-                      </text>
-                      <rect
-                        x="14"
-                        y="68"
-                        width="120"
-                        height="8"
-                        fill="none"
-                        stroke={INK}
-                        strokeWidth="1.2"
+                      <QuotaColumn
+                        cx={74}
+                        label="5 HOUR"
+                        pct={t.primaryPct}
+                        pace={primaryPace}
+                        resetText={t.primaryReset}
+                        resetTime={t.primaryResetTime}
                       />
-                      <rect
-                        x="16"
-                        y="70"
-                        width={Math.round((117 * clampPct(t.primaryPct)) / 100)}
-                        height="4.5"
-                      />
-                      <text x="74" y="88" textAnchor="middle" fontSize="11">
-                        {t.primaryReset}
-                      </text>
-                      <text x="74" y="102" textAnchor="middle" fontSize="11">
-                        {t.primaryResetTime}
-                      </text>
 
                       {/* Right column (cx = 222): WEEKLY */}
-                      <text x="222" y="31" textAnchor="middle" fontSize="11">
-                        WEEKLY
-                      </text>
-                      <text x="222" y="61" textAnchor="middle" fontSize="31">
-                        {`${t.secondaryPct}%`}
-                      </text>
-                      <rect
-                        x="162"
-                        y="68"
-                        width="120"
-                        height="8"
-                        fill="none"
-                        stroke={INK}
-                        strokeWidth="1.2"
+                      <QuotaColumn
+                        cx={222}
+                        label="WEEKLY"
+                        pct={t.secondaryPct}
+                        pace={secondaryPace}
+                        resetText={t.secondaryReset}
+                        resetTime={t.secondaryResetTime}
                       />
-                      <rect
-                        x="164"
-                        y="70"
-                        width={Math.round((117 * clampPct(t.secondaryPct)) / 100)}
-                        height="4.5"
-                      />
-                      <text x="222" y="88" textAnchor="middle" fontSize="11">
-                        {t.secondaryReset}
-                      </text>
-                      <text x="222" y="102" textAnchor="middle" fontSize="11">
-                        {t.secondaryResetTime}
-                      </text>
 
                       {/* Bottom horizontal rule & footer bar (y = 107) */}
                       <rect x="0" y="107" width="296" height="1" />

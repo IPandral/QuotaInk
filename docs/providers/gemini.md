@@ -43,4 +43,4 @@ The hook has been tested with sample events. Live session verification is pendin
 
 Allow up to 30 seconds for the next update. If the screen stays on the weather clock, check %LOCALAPPDATA%\EinkDisplay\status.txt and the [Wi-Fi troubleshooting steps](../../README.md#operation-and-troubleshooting).
 
-[All six dashboards](../../README.md#usage-sources) | [Parts list](../../PARTS.md)
+[All eight dashboards](../../README.md#usage-sources) | [Parts list](../../PARTS.md)

@@ -11,6 +11,61 @@ export const UDP_DISCOVERY_BYTES = 52; // 'INK2' (4) + GUID (16) + HMAC (32)
 export const MAX_PARTIAL_BEFORE_FULL = 5;
 export const OFFLINE_FALLBACK_SECONDS = 90;
 export const CLAUDE_STALE_SECONDS = 120;
+export const FIVE_HOUR_WINDOW_SECONDS = 5 * 3600; // 18000
+export const WEEKLY_WINDOW_SECONDS = 7 * 86400; // 604800
+export const PACE_DEADBAND_PCT = 2;
+
+export type PaceStatus = 'AHEAD' | 'ON PACE' | 'BEHIND';
+
+export interface WindowPace {
+  timeLeftFraction: number;
+  expectedLeftPct: number;
+  deltaPct: number;
+  roundedDelta: number;
+  status: PaceStatus;
+  label: string;
+}
+
+/**
+ * Mirrors Get-SchedulePace in windows/Dashboard.ps1: compares usage against
+ * elapsed time in the window (positive delta = burning ahead of schedule).
+ */
+export function computeWindowPace(
+  leftPct: number,
+  remainingSeconds: number,
+  windowSeconds: number
+): WindowPace | null {
+  if (
+    !Number.isFinite(leftPct) ||
+    !Number.isFinite(remainingSeconds) ||
+    !Number.isFinite(windowSeconds) ||
+    windowSeconds <= 0 ||
+    remainingSeconds < 0
+  ) {
+    return null;
+  }
+
+  const left = Math.max(0, Math.min(100, leftPct));
+  const timeLeftFraction = Math.max(0, Math.min(1, remainingSeconds / windowSeconds));
+  const expectedLeftPct = timeLeftFraction * 100;
+  const deltaPct = expectedLeftPct - left;
+  const roundedDelta = Math.round(deltaPct);
+
+  let status: PaceStatus;
+  let label: string;
+  if (deltaPct >= PACE_DEADBAND_PCT) {
+    status = 'AHEAD';
+    label = `AHEAD +${roundedDelta}%`;
+  } else if (deltaPct <= -PACE_DEADBAND_PCT) {
+    status = 'BEHIND';
+    label = `BEHIND ${roundedDelta}%`;
+  } else {
+    status = 'ON PACE';
+    label = 'ON PACE';
+  }
+
+  return { timeLeftFraction, expectedLeftPct, deltaPct, roundedDelta, status, label };
+}
 
 export type RefreshKind = 'FULL' | 'PARTIAL' | 'SKIP' | 'OFFLINE' | 'ERROR';
 export type CaseProfile = 'slim' | 'normal';
@@ -30,6 +85,8 @@ export interface ProviderTelemetry {
   primaryResetTime: string;
   secondaryReset: string;
   secondaryResetTime: string;
+  primaryRemainingSeconds: number;
+  secondaryRemainingSeconds: number;
   burnRatePerHr: number;
   sparkline: number[]; // 12 five-minute bins (1 hour)
   extraMetrics: {
@@ -165,6 +222,8 @@ function buildFrameSignature(state: SimulatorState): string {
       st: state.staleData,
       p1: t.primaryPct,
       p2: t.secondaryPct,
+      rs1: t.primaryRemainingSeconds,
+      rs2: t.secondaryRemainingSeconds,
       ex: t.extraMetrics,
     })
   );
@@ -207,6 +266,8 @@ export function createInitialSimulatorState(): SimulatorState {
       primaryResetTime: '4:45 PM',
       secondaryReset: 'Resets in 3d 12h',
       secondaryResetTime: 'Sat 2:32 AM',
+      primaryRemainingSeconds: 2 * 3600 + 13 * 60,
+      secondaryRemainingSeconds: (3 * 24 + 12) * 3600,
       burnRatePerHr: 14,
       sparkline: [5, 5, 5, 5, 6, 11, 5, 4, 4, 4, 5, 11],
       extraMetrics: {

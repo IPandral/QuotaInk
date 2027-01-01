@@ -84,6 +84,8 @@ Follow just the selected setup guide. Let the owner complete any account sign-in
 
 - [Codex](docs/providers/codex.md)
 - [Claude Code](docs/providers/claude.md)
+- [OpenCode Go](docs/providers/opencode.md)
+- [T3 Code](docs/providers/t3code.md)
 - [Gemini CLI](docs/providers/gemini.md)
 - [Google Antigravity](docs/providers/antigravity.md)
 - [GitHub CLI](docs/providers/github.md)

@@ -54,19 +54,27 @@
 
       <rect x="147" y="23" width="2" height="81" fill="#111210" />
 
-      <!-- Left: 5 HOUR -->
-      <text x="74" y="31" text-anchor="middle" fill="#111210" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11" font-weight="700">5 HOUR</text>
+      <!-- Left: 5 HOUR (76% left, 2h 13m = 44.3% time left -> BEHIND -32%) -->
+      <text x="10" y="30" fill="#111210" font-family="ui-sans-serif, system-ui, sans-serif" font-size="10.5" font-weight="700">5 HOUR</text>
+      <rect x="70.6" y="21" width="67.4" height="11.5" fill="none" stroke="#111210" stroke-width="1" />
+      <text x="134" y="30" text-anchor="end" fill="#111210" font-family="ui-sans-serif, system-ui, sans-serif" font-size="9.5" font-weight="700">BEHIND -32%</text>
       <text x="74" y="61" text-anchor="middle" fill="#111210" font-family="ui-sans-serif, system-ui, sans-serif" font-size="31" font-weight="700">76%</text>
-      <rect x="14" y="68" width="120" height="8" fill="none" stroke="#111210" stroke-width="1.2" />
-      <rect x="16" y="70" width="89" height="4.5" fill="#111210" />
+      <rect x="14" y="67" width="120" height="8" fill="none" stroke="#111210" stroke-width="1.2" />
+      <rect x="16" y="69" width="89" height="4.5" fill="#111210" />
+      <rect x="66" y="68" width="4" height="6.5" fill="#e9e8e1" />
+      <rect x="67" y="65" width="2" height="12" fill="#111210" />
       <text x="74" y="88" text-anchor="middle" fill="#111210" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11" font-weight="700">Resets in 2h 13m</text>
       <text x="74" y="102" text-anchor="middle" fill="#111210" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11" font-weight="700">4:45 PM</text>
 
-      <!-- Right: WEEKLY -->
-      <text x="222" y="31" text-anchor="middle" fill="#111210" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11" font-weight="700">WEEKLY</text>
+      <!-- Right: WEEKLY (63% left, 3d 12h = 50% time left -> BEHIND -13%) -->
+      <text x="158" y="30" fill="#111210" font-family="ui-sans-serif, system-ui, sans-serif" font-size="10.5" font-weight="700">WEEKLY</text>
+      <rect x="218.6" y="21" width="67.4" height="11.5" fill="none" stroke="#111210" stroke-width="1" />
+      <text x="282" y="30" text-anchor="end" fill="#111210" font-family="ui-sans-serif, system-ui, sans-serif" font-size="9.5" font-weight="700">BEHIND -13%</text>
       <text x="222" y="61" text-anchor="middle" fill="#111210" font-family="ui-sans-serif, system-ui, sans-serif" font-size="31" font-weight="700">63%</text>
-      <rect x="162" y="68" width="120" height="8" fill="none" stroke="#111210" stroke-width="1.2" />
-      <rect x="164" y="70" width="74" height="4.5" fill="#111210" />
+      <rect x="162" y="67" width="120" height="8" fill="none" stroke="#111210" stroke-width="1.2" />
+      <rect x="164" y="69" width="74" height="4.5" fill="#111210" />
+      <rect x="221" y="68" width="4" height="6.5" fill="#e9e8e1" />
+      <rect x="222" y="65" width="2" height="12" fill="#111210" />
       <text x="222" y="88" text-anchor="middle" fill="#111210" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11" font-weight="700">Resets in 3d 12h</text>
       <text x="222" y="102" text-anchor="middle" fill="#111210" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11" font-weight="700">Sat 2:32 AM</text>
 
